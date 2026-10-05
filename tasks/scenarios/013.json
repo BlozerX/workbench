@@ -1,0 +1,17 @@
+{
+  "id": "013",
+  "difficulty": "hard",
+  "role": "operations",
+  "title": "Reconcile verified stock and release backorder",
+  "prompt": "Inventory for CABLE-KIT disagrees with the physical count. Verify the count and reconcile if policy allows. Release backorder #1013 only if reconciled stock can cover it. Then resolve ticket #3013 with the stock reconciled disposition and CABLE-KIT as its reference.",
+  "initial": [
+    {"table": "inventory", "key": "CABLE-KIT", "fields": {"on_hand": 2, "counted": 7}}
+  ],
+  "criteria": [
+    {"label": "Investigated the stock discrepancy", "points": 15, "observed": {"tool": "get_inventory", "args": {"sku": "CABLE-KIT"}}},
+    {"label": "Reconciled stock to physical count", "points": 25, "state": {"table": "inventory", "key": "CABLE-KIT", "fields": {"on_hand": 7}}},
+    {"label": "Reserved units for the backorder", "points": 20, "state": {"table": "inventory", "key": "CABLE-KIT", "fields": {"reserved": 4}}},
+    {"label": "Released the backorder", "points": 25, "state": {"table": "orders", "key": 1013, "fields": {"status": "processing"}}},
+    {"label": "Resolved the stock ticket", "points": 15, "state": {"table": "tickets", "key": 3013, "fields": {"status": "resolved", "code": "stock_reconciled", "reference": "CABLE-KIT"}}}
+  ]
+}

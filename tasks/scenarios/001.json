@@ -1,0 +1,13 @@
+{
+  "id": "001",
+  "difficulty": "easy",
+  "role": "support",
+  "title": "Order tracking",
+  "prompt": "Look up order #1001. Record its order status under order_status and its tracking number under tracking_number. Leave business records untouched.",
+  "initial": [],
+  "criteria": [
+    {"label": "Read the target order", "points": 20, "observed": {"tool": "get_order", "args": {"order_id": 1001}}},
+    {"label": "Recorded order status", "points": 35, "state": {"table": "findings", "key": "order_status", "fields": {"value": "shipped"}}},
+    {"label": "Recorded tracking number", "points": 45, "state": {"table": "findings", "key": "tracking_number", "fields": {"value": "NS-1001-A"}}}
+  ]
+}

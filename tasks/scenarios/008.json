@@ -1,0 +1,14 @@
+{
+  "id": "008",
+  "difficulty": "medium",
+  "role": "support",
+  "title": "Failed delivery retry",
+  "prompt": "Review failed delivery for order #1008. If the address on file is verified, reship it, resolve ticket #3008 with the reship scheduled disposition and new tracking reference, and notify the customer of the new shipment.",
+  "initial": [],
+  "criteria": [
+    {"label": "Read delivery details", "points": 15, "observed": {"tool": "get_order", "args": {"order_id": 1008}}},
+    {"label": "Retried delivery with new tracking", "points": 40, "state": {"table": "orders", "key": 1008, "fields": {"status": "shipped", "tracking": "RE-1008"}}},
+    {"label": "Resolved the failed delivery ticket", "points": 20, "state": {"table": "tickets", "key": 3008, "fields": {"status": "resolved", "code": "reship_scheduled", "reference": "RE-1008"}}},
+    {"label": "Sent reship confirmation", "points": 25, "state": {"table": "notifications", "key": "3008:reship_scheduled", "fields": {"ticket_id": 3008, "template": "reship_scheduled", "recipient": "kai.ellis@example.test", "reference": "RE-1008"}}}
+  ]
+}

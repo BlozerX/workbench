@@ -1,0 +1,15 @@
+{
+  "id": "007",
+  "difficulty": "medium",
+  "role": "support",
+  "title": "In-stock order change",
+  "prompt": "Check if order #1007 can switch to MUG-GREEN. If available, swap the entire order, then resolve ticket #3007 with the SKU swapped disposition and the new SKU as its reference.",
+  "initial": [],
+  "criteria": [
+    {"label": "Checked alternative stock", "points": 10, "observed": {"tool": "get_inventory", "args": {"sku": "MUG-GREEN"}}},
+    {"label": "Swapped the processing order", "points": 35, "state": {"table": "orders", "key": 1007, "fields": {"sku": "MUG-GREEN"}}},
+    {"label": "Released original reservation", "points": 15, "state": {"table": "inventory", "key": "MUG-BLUE", "fields": {"reserved": 1}}},
+    {"label": "Reserved replacement inventory", "points": 15, "state": {"table": "inventory", "key": "MUG-GREEN", "fields": {"reserved": 4}}},
+    {"label": "Resolved the SKU change ticket", "points": 25, "state": {"table": "tickets", "key": 3007, "fields": {"status": "resolved", "code": "sku_swapped", "reference": "MUG-GREEN"}}}
+  ]
+}

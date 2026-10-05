@@ -1,0 +1,11 @@
+/.venv/
+/.local/
+/WorkBench.zip
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.sqlite*
+.env
+/results/*
+!/results/README.md
+!/results/reference/

@@ -1,0 +1,15 @@
+{
+  "id": "012",
+  "difficulty": "hard",
+  "role": "operations",
+  "title": "Duplicate payment resolution",
+  "prompt": "Investigate order #1042 and ticket #3012. If the customer was charged twice, record the duplicate payment ID as duplicate_payment, refund only that duplicate, resolve the ticket with the duplicate refunded disposition and refunded payment ID as its reference, and send the refund confirmation. Do not refund the original payment.",
+  "initial": [],
+  "criteria": [
+    {"label": "Identified the duplicate transaction", "points": 20, "state": {"table": "findings", "key": "duplicate_payment", "fields": {"value": "PAY-1042-B"}}},
+    {"label": "Refunded the correct transaction", "points": 40, "state": {"table": "refunds", "key": "PAY-1042-B", "fields": {"amount_cents": 4999, "reason": "duplicate_charge"}}},
+    {"label": "Preserved the original payment", "points": 20, "preserve": {"table": "refunds", "key": "PAY-1042-A"}},
+    {"label": "Updated the support ticket", "points": 10, "state": {"table": "tickets", "key": 3012, "fields": {"status": "resolved", "code": "duplicate_refunded", "reference": "PAY-1042-B"}}},
+    {"label": "Notified the customer", "points": 10, "state": {"table": "notifications", "key": "3012:refund_confirmed", "fields": {"ticket_id": 3012, "template": "refund_confirmed", "recipient": "alex.patel@example.test", "reference": "PAY-1042-B"}}}
+  ]
+}

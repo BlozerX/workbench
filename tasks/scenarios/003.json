@@ -1,0 +1,12 @@
+{
+  "id": "003",
+  "difficulty": "easy",
+  "role": "support",
+  "title": "Wait for customer photos",
+  "prompt": "For ticket #3003, the customer will send photos. Read the ticket and mark it pending customer with the awaiting customer disposition.",
+  "initial": [],
+  "criteria": [
+    {"label": "Read the target ticket", "points": 25, "observed": {"tool": "get_ticket", "args": {"ticket_id": 3003}}},
+    {"label": "Set pending customer disposition", "points": 75, "state": {"table": "tickets", "key": 3003, "fields": {"status": "pending_customer", "code": "awaiting_customer", "reference": ""}}}
+  ]
+}

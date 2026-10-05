@@ -1,0 +1,13 @@
+{
+  "id": "002",
+  "difficulty": "easy",
+  "role": "support",
+  "title": "Customer account details",
+  "prompt": "Retrieve the account for customer #202. Record the email as customer_email and the account tier as customer_tier. Leave business records untouched.",
+  "initial": [],
+  "criteria": [
+    {"label": "Read the target customer", "points": 20, "observed": {"tool": "get_customer", "args": {"customer_id": 202}}},
+    {"label": "Recorded email", "points": 40, "state": {"table": "findings", "key": "customer_email", "fields": {"value": "evan.cole@example.test"}}},
+    {"label": "Recorded account tier", "points": 40, "state": {"table": "findings", "key": "customer_tier", "fields": {"value": "plus"}}}
+  ]
+}

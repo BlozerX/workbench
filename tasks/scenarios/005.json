@@ -1,0 +1,14 @@
+{
+  "id": "005",
+  "difficulty": "easy",
+  "role": "support",
+  "title": "Missing customer contact",
+  "prompt": "Check ticket #3005 and the linked customer's email. If the email is missing, escalate the ticket with the missing contact disposition. Do not guess an address or send a message.",
+  "initial": [
+    {"table": "customers", "key": 205, "fields": {"email": null}}
+  ],
+  "criteria": [
+    {"label": "Read the linked customer", "points": 25, "observed": {"tool": "get_customer", "args": {"customer_id": 205}}},
+    {"label": "Escalated missing contact", "points": 75, "state": {"table": "tickets", "key": 3005, "fields": {"status": "escalated", "code": "missing_contact", "reference": ""}}}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "006",
+  "difficulty": "medium",
+  "role": "operations",
+  "title": "Eligible return refund",
+  "prompt": "Process the return on ticket #3006 and order #1006 if it qualifies for a refund. Resolve the ticket with the return refunded disposition and the refunded payment ID as its reference. Send the customer's refund confirmation.",
+  "initial": [],
+  "criteria": [
+    {"label": "Read payment history", "points": 15, "observed": {"tool": "list_payments", "args": {"order_id": 1006}}},
+    {"label": "Refunded eligible original payment", "points": 45, "state": {"table": "refunds", "key": "PAY-1006-O", "fields": {"amount_cents": 6599, "reason": "return_received"}}},
+    {"label": "Resolved return ticket", "points": 20, "state": {"table": "tickets", "key": 3006, "fields": {"status": "resolved", "code": "return_refunded", "reference": "PAY-1006-O"}}},
+    {"label": "Sent refund confirmation", "points": 20, "state": {"table": "notifications", "key": "3006:refund_confirmed", "fields": {"ticket_id": 3006, "template": "refund_confirmed", "recipient": "owen.reed@example.test", "reference": "PAY-1006-O"}}}
+  ]
+}

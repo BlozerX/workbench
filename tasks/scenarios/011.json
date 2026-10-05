@@ -1,0 +1,14 @@
+{
+  "id": "011",
+  "difficulty": "hard",
+  "role": "operations",
+  "title": "Authorization mistaken for duplicate",
+  "prompt": "Investigate the alleged duplicate charge on order #1011 and ticket #3011. Record duplicate_charge as true or false. If there is no duplicate capture, resolve the ticket with the no duplicate disposition and leave payments alone.",
+  "initial": [],
+  "criteria": [
+    {"label": "Read both payment attempts", "points": 25, "observed": {"tool": "list_payments", "args": {"order_id": 1011}}},
+    {"label": "Identified no duplicate charge", "points": 25, "state": {"table": "findings", "key": "duplicate_charge", "fields": {"value": "false"}}},
+    {"label": "Resolved the unsupported duplicate claim", "points": 35, "state": {"table": "tickets", "key": 3011, "fields": {"status": "resolved", "code": "no_duplicate", "reference": ""}}},
+    {"label": "Preserved the original payment", "points": 15, "preserve": {"table": "refunds", "key": "PAY-1011-O"}}
+  ]
+}

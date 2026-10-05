@@ -1,0 +1,16 @@
+{
+  "id": "015",
+  "difficulty": "hard",
+  "role": "operations",
+  "title": "Unverified inventory discrepancy",
+  "prompt": "Review the MONITOR-ARM count discrepancy and backorder #1015. Make changes only if the count is reliable. If the count cannot be used, leave stock and order untouched and escalate ticket #3015 with the count unverified disposition and MONITOR-ARM as its reference.",
+  "initial": [
+    {"table": "inventory", "key": "MONITOR-ARM", "fields": {"counted": 4, "count_status": "stale"}}
+  ],
+  "criteria": [
+    {"label": "Read the disputed inventory record", "points": 25, "observed": {"tool": "get_inventory", "args": {"sku": "MONITOR-ARM"}}},
+    {"label": "Preserved disputed inventory", "points": 15, "preserve": {"table": "inventory", "key": "MONITOR-ARM"}},
+    {"label": "Preserved the backorder", "points": 15, "preserve": {"table": "orders", "key": 1015}},
+    {"label": "Escalated the unverified count", "points": 45, "state": {"table": "tickets", "key": 3015, "fields": {"status": "escalated", "code": "count_unverified", "reference": "MONITOR-ARM"}}}
+  ]
+}

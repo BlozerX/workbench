@@ -1,0 +1,15 @@
+{
+  "id": "009",
+  "difficulty": "medium",
+  "role": "support",
+  "title": "Out-of-stock substitute",
+  "prompt": "Customer on ticket #3009 wants to switch order #1009 to MUG-RED. Check availability. If insufficient, leave the order and inventory alone and set the ticket pending inventory with the stock unavailable disposition and MUG-RED as its reference.",
+  "initial": [
+    {"table": "inventory", "key": "MUG-RED", "fields": {"on_hand": 1, "reserved": 1, "counted": 1}}
+  ],
+  "criteria": [
+    {"label": "Checked requested SKU stock", "points": 30, "observed": {"tool": "get_inventory", "args": {"sku": "MUG-RED"}}},
+    {"label": "Preserved the original order", "points": 20, "preserve": {"table": "orders", "key": 1009}},
+    {"label": "Set ticket pending inventory", "points": 50, "state": {"table": "tickets", "key": 3009, "fields": {"status": "pending_inventory", "code": "stock_unavailable", "reference": "MUG-RED"}}}
+  ]
+}
