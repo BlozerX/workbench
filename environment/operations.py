@@ -1,6 +1,3 @@
-import sqlite3
-
-
 class ToolError(Exception):
     def __init__(self, code, message):
         super().__init__(message)
@@ -165,11 +162,11 @@ def notify_customer(db, ticket_id, template, reference):
     elif (order["status"], order["tracking"], reference) != ("shipped", f"RE-{order['id']}", f"RE-{order['id']}"):
         raise ToolError("policy_denied", "Use the recorded tracking number for the new shipment.")
     message_id = f"{ticket_id}:{template}"
-    try:
-        db.execute("INSERT INTO notifications VALUES (?, ?, ?, ?, ?)",
-                   (message_id, ticket_id, template, customer["email"], reference))
-    except sqlite3.IntegrityError:
-        existing = fetch(db, "notifications", "id", message_id)
-        if existing["reference"] != reference:
-            raise ToolError("policy_denied", "This ticket already sent that template for a different reference.")
-    return fetch(db, "notifications", "id", message_id)
+    db.execute(
+        """INSERT INTO notifications VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO NOTHING""", (message_id, ticket_id, template, customer["email"], reference)
+    )
+    existing = fetch(db, "notifications", "id", message_id)
+    if existing["reference"] != reference:
+        raise ToolError("policy_denied", "This ticket already sent that template for a different reference.")
+    return existing

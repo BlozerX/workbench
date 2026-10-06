@@ -1,0 +1,27 @@
+{
+  "trials": 2,
+  "seed": 413,
+  "temperature": 0.2,
+  "max_turns": 14,
+  "max_tool_calls": 24,
+  "max_output_tokens": 1536,
+  "context_tokens": 8192,
+  "request_timeout_seconds": 120,
+  "request_retries": 2,
+  "models": [
+    {
+      "label": "GPT-5.4 mini",
+      "provider": "openai",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY"
+    },
+    {
+      "label": "GPT-5.4",
+      "provider": "openai",
+      "model": "gpt-5.4",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY"
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 import json
-from copy import deepcopy
 from pathlib import Path
 from typing import Any, Literal
 
@@ -65,8 +64,7 @@ class Task(TaskModel):
         return self
 
     def fixture(self):
-        baseline = json.loads((ROOT / "base.json").read_text(encoding="utf-8"))
-        fixture = deepcopy(baseline)
+        fixture = json.loads((ROOT / "base.json").read_text(encoding="utf-8"))
         for patch in self.initial:
             rows = fixture.setdefault(patch.table, [])
             key = KEYS[patch.table]
