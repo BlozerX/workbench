@@ -7,7 +7,7 @@ import pytest
 from agents.adapters import ADAPTERS, ModelSpec, Settings
 from agents.loop import run_agent
 from experiments.report import generate_report
-from experiments.runner import Config, run_benchmark
+from experiments.runner import Config, run_benchmark, verify_benchmark
 from tasks.catalog import load_tasks
 
 TASK = load_tasks()[0]
@@ -104,6 +104,13 @@ def test_run_restarts_state_and_report_tracks_provider_errors(tmp_path, monkeypa
     overall = pd.read_csv(path / "metrics.csv").iloc[0]
     assert (overall["success_rate"], overall["provider_errors"]) == (1, 1)
     assert (path / "success.png").stat().st_size > 0
+    assert verify_benchmark(path) == (2, 2)
+    trace = path / "trajectories" / "m1-001-t1.json"
+    data = json.loads(trace.read_text(encoding="utf-8"))
+    data["grade"]["reward"] = 0.5
+    trace.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="replay grade differs"):
+        verify_benchmark(path)
     with pytest.raises(FileExistsError):
         run_benchmark(config, [TASK], path, quiet=True)
 

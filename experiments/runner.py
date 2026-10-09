@@ -56,6 +56,10 @@ def write_json(path, data):
     temporary.replace(path)
 
 
+def task_fingerprint(task):
+    return hash_json({"task": task.model_dump(mode="json"), "fixture": task.fixture()})
+
+
 def git_revision():
     try:
         result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
@@ -105,8 +109,7 @@ def run_benchmark(config, tasks, output, quiet=False):
             "sqlite": sqlite3.sqlite_version, "platform": platform.platform(),
             "config": config.model_dump(mode="json"), "models": models,
             "task_ids": [task.id for task in tasks],
-            "task_sha256": {task.id: hash_json({"task": task.model_dump(mode="json"),
-                                               "fixture": task.fixture()}) for task in tasks},
+            "task_sha256": {task.id: task_fingerprint(task) for task in tasks},
             "tool_schema_sha256": hash_json(tool_schemas()),
             "expected_trials": len(tasks) * len(adapters) * config.trials,
         })
@@ -124,6 +127,42 @@ def run_benchmark(config, tasks, output, quiet=False):
                               flush=True)
 
 
+def verify_benchmark(directory):
+    metadata = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
+    catalog = {task.id: task for task in load_tasks()}
+    if metadata["tool_schema_sha256"] != hash_json(tool_schemas()):
+        raise ValueError("Recorded tool schema differs from this checkout.")
+    for task_id, digest in metadata["task_sha256"].items():
+        if task_id not in catalog or task_fingerprint(catalog[task_id]) != digest:
+            raise ValueError(f"Recorded task {task_id} differs from this checkout.")
+    planned = {(model["label"], task_id, trial)
+               for model in metadata["models"] for task_id in metadata["task_ids"]
+               for trial in range(1, metadata["config"]["trials"] + 1)}
+    paths = sorted((directory / "trajectories").glob("*.json"))
+    for path in paths:
+        recorded = json.loads(path.read_text(encoding="utf-8"))
+        identity = (recorded["model_label"], recorded["task_id"], recorded["trial"])
+        if identity not in planned:
+            raise ValueError(f"{path.name}: unexpected or duplicate trial {identity}.")
+        planned.remove(identity)
+        task = catalog[recorded["task_id"]]
+        with TemporaryDirectory(prefix="workbench-verify-") as temp:
+            db_path = Path(temp) / "replay.sqlite"
+            reset(db_path, task.fixture())
+            session = ToolSession(db_path, task.role)
+            with closing(connect(db_path)) as db:
+                before = snapshot(db)
+                for event in recorded["trajectory"]:
+                    if event["event"] != "tool":
+                        continue
+                    result = session.invoke(event["name"], event["arguments"])
+                    if result != event["result"]:
+                        raise ValueError(f"{path.name}: {event['name']} replay did not match its recorded result.")
+                if evaluate(task, db, before).to_dict() != recorded["grade"]:
+                    raise ValueError(f"{path.name}: replay grade differs from the recorded grade.")
+    return len(paths), metadata["expected_trials"]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run native tool-calling models on WorkBench tasks.")
     command = parser.add_subparsers(dest="command", required=True)
@@ -135,11 +174,17 @@ def main():
     run.add_argument("--quiet", action="store_true")
     report = command.add_parser("report", help="Regenerate reports from a completed or partial run")
     report.add_argument("directory", type=Path)
+    verify = command.add_parser("verify", help="Replay tool trajectories and verify recorded grades offline")
+    verify.add_argument("directory", type=Path)
     args = parser.parse_args()
 
-    from experiments.report import generate_report
-
     try:
+        if args.command == "verify":
+            checked, planned = verify_benchmark(args.directory)
+            print(f"Verified {checked} recorded trajectories and grades ({planned} planned).")
+            return
+        from experiments.report import generate_report
+
         if args.command == "report":
             generate_report(args.directory)
             return

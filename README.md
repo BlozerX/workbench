@@ -27,6 +27,7 @@ The default run attempts 60 trials: 15 tasks × two models × two trials. It use
 ```sh
 python -m experiments.runner run --task 012 --trials 1 --out results/smoke
 python -m experiments.runner report results/local-run
+python -m experiments.runner verify results/local-run
 ```
 
 Set `OLLAMA_URL` if the server is at a different address. The [Ollama Chat API](https://docs.ollama.com/api/chat) provides tool calls and token counts. To run the hosted models, set `OPENAI_API_KEY` in the shell and use the separate configuration for the [OpenAI Chat Completions API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
@@ -35,7 +36,7 @@ Set `OLLAMA_URL` if the server is at a different address. The [Ollama Chat API](
 python -m experiments.runner run --config experiments/openai.json --out results/openai-run
 ```
 
-Every completed trial is saved immediately. A trial records API turns, tool arguments and responses, elapsed time, usage where reported, per-criterion scores, and the reason for a failure. Provider errors produce a separate status, are excluded from model performance metrics, and cause the run command to exit with code 2 after writing reports.
+Every completed trial is saved immediately. A trial records API turns, tool arguments and responses, elapsed time, usage where reported, per-criterion scores, and the reason for a failure. The offline verifier replays those recorded tool calls and checks the grades against a fresh fixture. Provider errors produce a separate status, are excluded from model performance metrics, and cause the run command to exit with code 2 after writing reports.
 
 ## Task suite
 
@@ -67,7 +68,7 @@ docker run --rm --entrypoint python workbench -m pytest -q
 docker run --rm -e OLLAMA_URL=http://host.docker.internal:11434 -v "${PWD}/results:/results" workbench run --out /results/docker-run
 ```
 
-On Linux, add `--add-host=host.docker.internal:host-gateway` and make the Ollama endpoint reachable from the container. For the interactive API, run `docker run --rm -p 127.0.0.1:8000:8000 --entrypoint python workbench -m environment.api --host 0.0.0.0`.
+On Linux, add `--add-host=host.docker.internal:host-gateway` and `--user "$(id -u):$(id -g)"` to the benchmark command, and make the Ollama endpoint reachable from the container. For the interactive API, run `docker run --rm -p 127.0.0.1:8000:8000 --entrypoint python workbench -m environment.api --host 0.0.0.0`.
 
 ## Repository map
 
