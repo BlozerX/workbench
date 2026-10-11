@@ -22,7 +22,7 @@ ollama pull llama3.2:3b
 python -m experiments.runner run --out results/local-run
 ```
 
-The default run attempts 60 trials: 15 tasks × two models × two trials. It uses one local inference request at a time. Start with a single scenario and one trial per model to verify your model server.
+The default run attempts 60 trials across 15 tasks, with two trials per model and task. It uses one local inference request at a time. Start with a single scenario and one trial per model to verify your model server.
 
 ```sh
 python -m experiments.runner run --task 012 --trials 1 --out results/smoke
@@ -34,6 +34,14 @@ Set `OLLAMA_URL` if the server is at a different address. The [Ollama Chat API](
 
 ```sh
 python -m experiments.runner run --config experiments/openai.json --out results/openai-run
+```
+
+The same quantized models can also run through [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md). The `experiments/llamacpp.json` configuration lists the aliases, GGUF checksums, and endpoint ports. Start a server for each model with matching weights and the following options, and run the comparison with that configuration.
+
+```sh
+llama-server -m qwen3.5-4b.gguf --alias qwen3.5:4b --port 11441 --jinja --reasoning off -c 8192 -np 1 -ngl 99 -ctk q8_0 -ctv q8_0 -fa on
+llama-server -m llama3.2-3b.gguf --alias llama3.2:3b --port 11442 --jinja --reasoning off -c 8192 -np 1 -ngl 99 -ctk q8_0 -ctv q8_0 -fa on
+python -m experiments.runner run --config experiments/llamacpp.json --out results/llamacpp-run
 ```
 
 Every completed trial is saved immediately. A trial records API turns, tool arguments and responses, elapsed time, usage where reported, per-criterion scores, and the reason for a failure. The offline verifier replays those recorded tool calls and checks the grades against a fresh fixture. Provider errors produce a separate status, are excluded from model performance metrics, and cause the run command to exit with code 2 after writing reports.

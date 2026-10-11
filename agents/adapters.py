@@ -12,11 +12,13 @@ class ModelSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     label: str
-    provider: Literal["ollama", "openai"]
+    provider: Literal["ollama", "openai", "llamacpp"]
     model: str
     base_url: str
     base_url_env: str | None = None
     api_key_env: str | None = None
+    weights_sha256: str | None = None
+    runtime: str | None = None
 
 
 @dataclass(frozen=True)
@@ -138,15 +140,17 @@ class OllamaAdapter(Adapter):
 
 
 class OpenAIAdapter(Adapter):
-    def complete(self, messages, tools, settings):
+    def options(self, settings):
         # GPT-5 reasoning models use the API's own sampling/seed settings.
-        body = {
-            "model": self.spec.model, "messages": messages, "tools": tools,
-            "max_completion_tokens": settings.max_output_tokens,
-        }
+        options = {"max_completion_tokens": settings.max_output_tokens}
         if not self.spec.model.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4")):
-            body["temperature"] = settings.temperature
-        data = self.request("POST", "chat/completions", body)
+            options["temperature"] = settings.temperature
+        return options
+
+    def complete(self, messages, tools, settings):
+        data = self.request("POST", "chat/completions", {
+            "model": self.spec.model, "messages": messages, "tools": tools, **self.options(settings),
+        })
         try:
             choice = data["choices"][0]
             raw = choice["message"]
@@ -160,10 +164,28 @@ class OpenAIAdapter(Adapter):
             return Turn(message, calls, usage.get("prompt_tokens"), usage.get("completion_tokens"),
                         choice.get("finish_reason"), data.get("model", self.spec.model))
         except (KeyError, TypeError, AttributeError, IndexError) as exc:
-            raise ProviderError("OpenAI returned an invalid chat turn.") from exc
+            raise ProviderError(f"{self.spec.label} returned an invalid chat turn.") from exc
 
     def tool_message(self, call, content):
         return {"role": "tool", "tool_call_id": call.id, "content": content}
 
 
-ADAPTERS = {"ollama": OllamaAdapter, "openai": OpenAIAdapter}
+class LlamaCppAdapter(OpenAIAdapter):
+    def describe(self):
+        try:
+            models = self.request("GET", "models")["data"]
+            found = next((model for model in models if model["id"] == self.spec.model), None)
+        except (KeyError, TypeError) as exc:
+            raise ProviderError("llama.cpp returned invalid model metadata.") from exc
+        if found is None:
+            raise ProviderError(f"Start the llama.cpp server with --alias {self.spec.model}.")
+        return {**super().describe(), "details": found.get("meta", {})}
+
+    def options(self, settings):
+        return {
+            "max_tokens": settings.max_output_tokens, "temperature": settings.temperature,
+            "seed": settings.seed, "chat_template_kwargs": {"enable_thinking": False},
+        }
+
+
+ADAPTERS = {"ollama": OllamaAdapter, "openai": OpenAIAdapter, "llamacpp": LlamaCppAdapter}

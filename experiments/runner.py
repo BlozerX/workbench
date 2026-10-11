@@ -82,7 +82,7 @@ def run_trial(adapter, task, config, trial, db_path):
     return {
         "task_id": task.id, "title": task.title, "difficulty": task.difficulty, "role": task.role,
         "model": adapter.spec.model, "model_label": adapter.spec.label, "provider": adapter.spec.provider,
-        "trial": trial, "seed": settings.seed if adapter.spec.provider == "ollama" else None,
+        "trial": trial, "seed": settings.seed if adapter.spec.provider != "openai" else None,
         "elapsed_seconds": perf_counter() - started,
         "scored": outcome.stop_reason != "provider_error",
         "failure_reason": outcome.provider_error or grade.failure_reason,
