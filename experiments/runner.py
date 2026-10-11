@@ -145,22 +145,26 @@ def verify_benchmark(directory):
         if identity not in planned:
             raise ValueError(f"{path.name}: unexpected or duplicate trial {identity}.")
         planned.remove(identity)
-        task = catalog[recorded["task_id"]]
-        with TemporaryDirectory(prefix="workbench-verify-") as temp:
-            db_path = Path(temp) / "replay.sqlite"
-            reset(db_path, task.fixture())
-            session = ToolSession(db_path, task.role)
-            with closing(connect(db_path)) as db:
-                before = snapshot(db)
-                for event in recorded["trajectory"]:
-                    if event["event"] != "tool":
-                        continue
-                    result = session.invoke(event["name"], event["arguments"])
-                    if result != event["result"]:
-                        raise ValueError(f"{path.name}: {event['name']} replay did not match its recorded result.")
-                if evaluate(task, db, before).to_dict() != recorded["grade"]:
-                    raise ValueError(f"{path.name}: replay grade differs from the recorded grade.")
+        grade = replay_grade(catalog[recorded["task_id"]], recorded, path.name)
+        if grade != recorded["grade"]:
+            raise ValueError(f"{path.name}: replay grade differs from the recorded grade.")
     return len(paths), metadata["expected_trials"]
+
+
+def replay_grade(task, recorded, label):
+    with TemporaryDirectory(prefix="workbench-verify-") as temp:
+        db_path = Path(temp) / "replay.sqlite"
+        reset(db_path, task.fixture())
+        session = ToolSession(db_path, task.role)
+        with closing(connect(db_path)) as db:
+            before = snapshot(db)
+            for event in recorded["trajectory"]:
+                if event["event"] != "tool":
+                    continue
+                result = session.invoke(event["name"], event["arguments"])
+                if result != event["result"]:
+                    raise ValueError(f"{label}: {event['name']} replay did not match its recorded result.")
+            return evaluate(task, db, before).to_dict()
 
 
 def main():

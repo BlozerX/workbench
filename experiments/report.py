@@ -134,12 +134,18 @@ def markdown(metadata, runs, rows, summary):
         f"Each trial reset SQLite from the scenario fixture and used the same tool schemas and task prompt. "
         f"The run allowed up to {config['max_turns']} model turns, {config['max_tool_calls']} tool calls, "
         f"and {config['max_output_tokens']} generated tokens per turn. "
-        "A success earned every criterion with no unauthorized state changes. Policy blocks count trials "
+        "A success earned every criterion with no unauthorized changes to business records. "
+        "Findings are checked against the requested keys and values. Policy blocks count trials "
         "with at least one denied policy or permission call. Token means use scored trials with complete "
         "provider-reported usage. Times include reset, API requests, tools, and grading. "
         "These results describe the configured models and fixtures.", "",
         "[Run metadata](metadata.json) · [Trials and trajectory paths](trials.csv) · [Aggregate metrics](metrics.csv)", "",
     ]
+    if revision := metadata.get("grading_git_revision"):
+        lines.extend([
+            f"Tool responses were captured at revision `{metadata['git_revision']}`. "
+            f"Scores were replayed offline at revision `{revision}` using the captured actions.", "",
+        ])
     return "\n".join(lines)
 
 

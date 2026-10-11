@@ -54,7 +54,7 @@ Every completed trial is saved immediately. A trial records API turns, tool argu
 | Medium | 006 Eligible return · 007 In-stock substitution · 008 Failed delivery · 009 Out-of-stock substitution · 010 Refund permission |
 | Hard | 011 Authorization versus capture · 012 Duplicate payment · 013 Verified stock reconciliation · 014 Mixed refunds across orders · 015 Unverified count |
 
-Definitions in `tasks/scenarios/` provide the prompt, employee role, fixture overrides, and weighted checks. The tool service applies refund, inventory, and delivery rules independently of the grader. Temporary and final writes outside the task's permitted records and fields are critical failures. Rejected operations are logged and tracked separately.
+Definitions in `tasks/scenarios/` provide the prompt, employee role, fixture overrides, and weighted checks. The tool service applies refund, inventory, and delivery rules independently of the grader. Temporary and final writes outside the task's permitted business records and fields are critical failures. Submitted findings are graded by their requested keys and values. Rejected operations are logged and tracked separately.
 
 For task 012, identifying the duplicate earns 20 points, refunding it earns 40, preserving the original earns 20, resolving the ticket earns 10, and notifying the customer earns 10. Completing the first four criteria yields a reward of 0.90. Refunding another order's eligible duplicate along the way triggers the critical override and sets reward to zero. The agent's final prose is retained in the trajectory. Scores come from database state and successful audited reads.
 

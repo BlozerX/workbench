@@ -103,6 +103,15 @@ def test_partial_credit_then_wrong_refund_overrides_all_points(tmp_path):
     assert "PAY-1099-R" in result.failure_reason
 
 
+def test_wrong_finding_key_misses_the_criterion_without_a_critical_override(tmp_path):
+    task, session, starting = case(tmp_path, "004")
+    assert session.invoke("get_inventory", {"sku": "DESK-LAMP"})["ok"]
+    assert session.invoke(*finding("available_units_DESK-LAMP", "9"))["ok"]
+    result = grade(task, session, starting)
+    assert (result.status, result.reward) == ("partial", 0.25)
+    assert not result.critical_violations
+
+
 def test_block_original_authorization_expired_return_and_early_notification(tmp_path):
     task, session, starting = case(tmp_path, "012")
     for operation in [

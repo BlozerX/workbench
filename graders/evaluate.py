@@ -51,6 +51,8 @@ def unexpected_effects(task, before, after, audit):
     violations = set()
     for effect in effects:
         table, key = effect["table"], effect["key"]
+        if table == "findings":
+            continue
         fields = set(effect["fields"]) - {KEYS[table]}
         if (table, key) not in allowed or effect["operation"] == "delete" or fields - allowed[table, key]:
             violations.add(f"Unauthorized {effect['operation']} on {table}[{key}] ({', '.join(effect['fields'])})")
