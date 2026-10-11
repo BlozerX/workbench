@@ -45,7 +45,7 @@ def run_agent(adapter, invocation, task, settings, max_turns, max_calls):
             "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
             "seconds": perf_counter() - started,
         })
-        if not turn.calls:
+        if turn.finish_reason == "length" or not turn.calls:
             outcome.final_answer = turn.message.get("content") or ""
             outcome.stop_reason = turn.finish_reason or "completed"
             break

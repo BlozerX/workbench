@@ -125,3 +125,20 @@ def test_tool_budget_stops_a_multi_call_turn():
         adapter.close()
     assert result.stop_reason == "tool_limit"
     assert result.tool_calls == 2
+
+
+def test_truncated_assistant_turn_does_not_execute_incomplete_tool_calls():
+    incomplete = {"id": "cut-off", "type": "function",
+                  "function": {"name": "get_order", "arguments": '{"order_id":100'}}
+    payload = response("llamacpp", [incomplete]).json()
+    payload["choices"][0]["finish_reason"] = "length"
+    adapter = ADAPTERS["llamacpp"](model("llamacpp"), 1, 0,
+                                  httpx.MockTransport(lambda _: httpx.Response(200, json=payload)))
+    try:
+        result = run_agent(adapter, lambda *_: pytest.fail("Truncated turn executed a tool"),
+                           TASK, SETTINGS, 5, 4)
+    finally:
+        adapter.close()
+    assert result.stop_reason == "length"
+    assert result.tool_calls == 0
+    assert result.trajectory[-1]["message"]["tool_calls"] == [incomplete]
