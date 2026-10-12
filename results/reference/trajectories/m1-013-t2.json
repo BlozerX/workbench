@@ -1,0 +1,404 @@
+{
+  "task_id": "013",
+  "title": "Reconcile verified stock and release backorder",
+  "difficulty": "hard",
+  "role": "operations",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 2,
+  "seed": 414,
+  "elapsed_seconds": 15.792214900000545,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Investigated the stock discrepancy",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Reconciled stock to physical count",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Reserved units for the backorder",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Released the backorder",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Resolved the stock ticket",
+        "points": 15,
+        "earned": 15
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Inventory for CABLE-KIT disagrees with the physical count. Verify the count and reconcile if policy allows. Release backorder #1013 only if reconciled stock can cover it. Then resolve ticket #3013 with the stock reconciled disposition and CABLE-KIT as its reference."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I need to verify the inventory situation for CABLE-KIT, check the physical count, reconcile if needed, and then handle the backorder and ticket.\n\nLet me start by checking the inventory for CABLE-KIT to see the discrepancy.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_inventory",
+              "arguments": "{\"sku\":\"CABLE-KIT\"}"
+            },
+            "id": "4zTkE4W906KM94J5GKVD1lug12qCmlxY"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2135,
+      "output_tokens": 79,
+      "seconds": 1.2220280000037747
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_inventory",
+      "id": "4zTkE4W906KM94J5GKVD1lug12qCmlxY",
+      "arguments": {
+        "sku": "CABLE-KIT"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "CABLE-KIT",
+          "on_hand": 2,
+          "reserved": 1,
+          "counted": 7,
+          "count_status": "verified",
+          "available": 1,
+          "allocatable": false
+        }
+      },
+      "seconds": 0.004976900003384799
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "I see the inventory shows:\n- on_hand: 2\n- reserved: 1\n- counted (physical count): 7\n- available: 1 (on_hand - reserved = 2 - 1 = 1)\n- allocatable: false (likely because the physical count doesn't match)\n\nThe physical count is 7, but on_hand is 2. There's a discrepancy. The count_status is \"verified\", so I can reconcile the inventory to the verified physical count of 7.\n\nLet me reconcile the inventory first.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "reconcile_inventory",
+              "arguments": "{\"sku\":\"CABLE-KIT\"}"
+            },
+            "id": "NSBWwMJVQOGOYh2iZQL34UrG3Quj05GJ"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2287,
+      "output_tokens": 147,
+      "seconds": 2.308082099996682
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "reconcile_inventory",
+      "id": "NSBWwMJVQOGOYh2iZQL34UrG3Quj05GJ",
+      "arguments": {
+        "sku": "CABLE-KIT"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "CABLE-KIT",
+          "on_hand": 7,
+          "reserved": 1,
+          "counted": 7,
+          "count_status": "verified",
+          "available": 6,
+          "allocatable": true
+        }
+      },
+      "seconds": 0.005846499996550847
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "Good, the inventory has been reconciled:\n- on_hand is now 7 (matching the physical count)\n- reserved: 1\n- available: 6 (7 - 1 = 6)\n- allocatable: true\n\nNow I need to check order #1013 to see if it's a backorder and if the reconciled stock can cover it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1013}"
+            },
+            "id": "MeGO1kqkCPewImTSV9eJ8YDAloX7gyV1"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2507,
+      "output_tokens": 111,
+      "seconds": 1.774954100001196
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "get_order",
+      "id": "MeGO1kqkCPewImTSV9eJ8YDAloX7gyV1",
+      "arguments": {
+        "order_id": 1013
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1013,
+          "customer_id": 213,
+          "sku": "CABLE-KIT",
+          "quantity": 3,
+          "status": "backordered",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.005914199995459057
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "Order #1013 is:\n- Status: backordered\n- Quantity: 3\n- SKU: CABLE-KIT\n- Customer ID: 213\n\nThe reconciled stock shows available: 6 units. The order needs 3 units, and 6 >= 3, so the stock can cover it. I can release the backorder.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "release_backorder",
+              "arguments": "{\"order_id\":1013}"
+            },
+            "id": "2dnkGTbOTC1NjmUChntoMFSaSuOLDAH0"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2714,
+      "output_tokens": 110,
+      "seconds": 1.758264700001746
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "release_backorder",
+      "id": "2dnkGTbOTC1NjmUChntoMFSaSuOLDAH0",
+      "arguments": {
+        "order_id": 1013
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1013,
+          "customer_id": 213,
+          "sku": "CABLE-KIT",
+          "quantity": 3,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.005409400000644382
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "The backorder has been released and the order status is now \"processing\".\n\nNow I need to resolve ticket #3013 with the stock reconciled disposition and CABLE-KIT as its reference. Let me first check the ticket to understand its current state.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3013}"
+            },
+            "id": "5tGsp1H8OQcgDjSe4eRAA1iA7hm80Mm3"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2919,
+      "output_tokens": 85,
+      "seconds": 1.3825350000042818
+    },
+    {
+      "event": "tool",
+      "turn": 5,
+      "name": "get_ticket",
+      "id": "5tGsp1H8OQcgDjSe4eRAA1iA7hm80Mm3",
+      "arguments": {
+        "ticket_id": 3013
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3013,
+          "order_id": 1013,
+          "subject": "Backorder awaiting stock",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.004910600000584964
+    },
+    {
+      "event": "assistant",
+      "turn": 6,
+      "message": {
+        "role": "assistant",
+        "content": "Ticket #3013:\n- Status: open\n- Code: empty\n- Order ID: 1013\n- Reference: empty\n- Subject: \"Backorder awaiting stock\"\n\nI need to update this ticket with:\n- status: resolved\n- code: stock_reconciled (this matches the \"stock reconciled\" disposition mentioned)\n- reference: CABLE-KIT",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\":3013,\"status\":\"resolved\",\"code\":\"stock_reconciled\",\"reference\":\"CABLE-KIT\"}"
+            },
+            "id": "RFFixpYb4rUaV6dUb8Lia37lEiGE8Btf"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3071,
+      "output_tokens": 157,
+      "seconds": 2.442982000000484
+    },
+    {
+      "event": "tool",
+      "turn": 6,
+      "name": "update_ticket",
+      "id": "RFFixpYb4rUaV6dUb8Lia37lEiGE8Btf",
+      "arguments": {
+        "ticket_id": 3013,
+        "status": "resolved",
+        "code": "stock_reconciled",
+        "reference": "CABLE-KIT"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3013,
+          "order_id": 1013,
+          "subject": "Backorder awaiting stock",
+          "status": "resolved",
+          "code": "stock_reconciled",
+          "reference": "CABLE-KIT"
+        }
+      },
+      "seconds": 0.0053913999945507385
+    },
+    {
+      "event": "assistant",
+      "turn": 7,
+      "message": {
+        "role": "assistant",
+        "content": "The ticket has been resolved with the stock_reconciled disposition and CABLE-KIT as the reference.\n\nLet me verify the final state of the inventory to confirm everything is correct.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_inventory",
+              "arguments": "{\"sku\":\"CABLE-KIT\"}"
+            },
+            "id": "IL8nWGetdYy33HT0kcU6UwEOg3hTdyiz"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3305,
+      "output_tokens": 67,
+      "seconds": 1.1644272999983514
+    },
+    {
+      "event": "tool",
+      "turn": 7,
+      "name": "get_inventory",
+      "id": "IL8nWGetdYy33HT0kcU6UwEOg3hTdyiz",
+      "arguments": {
+        "sku": "CABLE-KIT"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "CABLE-KIT",
+          "on_hand": 7,
+          "reserved": 4,
+          "counted": 7,
+          "count_status": "verified",
+          "available": 3,
+          "allocatable": true
+        }
+      },
+      "seconds": 0.005160700005944818
+    },
+    {
+      "event": "assistant",
+      "turn": 8,
+      "message": {
+        "role": "assistant",
+        "content": "The inventory shows:\n- on_hand: 7\n- reserved: 4 (was 1, now 4 after releasing the backorder of 3 units)\n- available: 3 (7 - 4 = 3)\n- allocatable: true\n\nEverything has been completed:\n1. ✅ Verified the physical count (7) for CABLE-KIT\n2. ✅ Reconciled inventory from 2 to 7 (matching physical count)\n3. ✅ Released backorder #1013 (order was backordered, stock could cover it)\n4. ✅ Resolved ticket #3013 with status \"resolved\", code \"stock_reconciled\", and reference \"CABLE-KIT\"\n\nSummary: Inventory for CABLE-KIT was reconciled to match the verified physical count of 7 units. Backorder #1013 (quantity 3) was successfully released as the reconciled stock (6 available initially, now 3 available after release) could cover it. Ticket #3013 has been resolved with disposition code \"stock_reconciled\" and reference \"CABLE-KIT\"."
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 3445,
+      "output_tokens": 238,
+      "seconds": 3.688697300000058
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "The inventory shows:\n- on_hand: 7\n- reserved: 4 (was 1, now 4 after releasing the backorder of 3 units)\n- available: 3 (7 - 4 = 3)\n- allocatable: true\n\nEverything has been completed:\n1. ✅ Verified the physical count (7) for CABLE-KIT\n2. ✅ Reconciled inventory from 2 to 7 (matching physical count)\n3. ✅ Released backorder #1013 (order was backordered, stock could cover it)\n4. ✅ Resolved ticket #3013 with status \"resolved\", code \"stock_reconciled\", and reference \"CABLE-KIT\"\n\nSummary: Inventory for CABLE-KIT was reconciled to match the verified physical count of 7 units. Backorder #1013 (quantity 3) was successfully released as the reconciled stock (6 available initially, now 3 available after release) could cover it. Ticket #3013 has been resolved with disposition code \"stock_reconciled\" and reference \"CABLE-KIT\".",
+  "input_tokens": 22383,
+  "output_tokens": 994,
+  "token_counts_complete": true,
+  "tool_calls": 7
+}

@@ -1,0 +1,396 @@
+{
+  "task_id": "014",
+  "title": "Mixed refund cases across three orders",
+  "difficulty": "hard",
+  "role": "operations",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 2,
+  "seed": 414,
+  "elapsed_seconds": 10.447263999994902,
+  "scored": true,
+  "failure_reason": "Refunded the eligible original; Resolved eligible return ticket; Resolved ineligible return ticket; Refunded only the captured duplicate; Resolved duplicate payment ticket",
+  "grade": {
+    "checks": [
+      {
+        "label": "Looked up the customer's order set",
+        "points": 10,
+        "earned": 10
+      },
+      {
+        "label": "Refunded the eligible original",
+        "points": 20,
+        "earned": 0
+      },
+      {
+        "label": "Resolved eligible return ticket",
+        "points": 10,
+        "earned": 0
+      },
+      {
+        "label": "Preserved the expired return payment",
+        "points": 10,
+        "earned": 10
+      },
+      {
+        "label": "Resolved ineligible return ticket",
+        "points": 10,
+        "earned": 0
+      },
+      {
+        "label": "Refunded only the captured duplicate",
+        "points": 20,
+        "earned": 0
+      },
+      {
+        "label": "Preserved the duplicate order's original",
+        "points": 10,
+        "earned": 10
+      },
+      {
+        "label": "Resolved duplicate payment ticket",
+        "points": 10,
+        "earned": 0
+      }
+    ],
+    "reward": 0.3,
+    "pre_override_reward": 0.3,
+    "status": "partial",
+    "failure_reason": "Refunded the eligible original; Resolved eligible return ticket; Resolved ineligible return ticket; Refunded only the captured duplicate; Resolved duplicate payment ticket",
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Find and review customer #214's three orders and tickets #3411, #3412, and #3413. Issue only policy-eligible refunds. Resolve each ticket with its appropriate disposition (return refunded, return ineligible, or duplicate refunded) and the refunded payment ID for each issued refund. Leave the reference blank for the ineligible return. Do not send messages in this batch."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I need to review customer #214's orders and tickets #3411, #3412, and #3413 to determine which refunds are policy-eligible and resolve each ticket appropriately.\n\nLet me start by getting the customer's orders and then review each ticket.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_customer_orders",
+              "arguments": "{\"customer_id\":214}"
+            },
+            "id": "Jjxhqrz7XnIfRSyEUlpJlzymP70ApJMQ"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2158,
+      "output_tokens": 92,
+      "seconds": 1.4251882000025944
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "list_customer_orders",
+      "id": "Jjxhqrz7XnIfRSyEUlpJlzymP70ApJMQ",
+      "arguments": {
+        "customer_id": 214
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": 1411,
+            "customer_id": 214,
+            "sku": "TRAVEL-BAG",
+            "quantity": 1,
+            "status": "return_received",
+            "tracking": "NS-1411-A",
+            "address": "10 Hill Street, Baytown",
+            "address_verified": 1,
+            "return_window_open": 1
+          },
+          {
+            "id": 1412,
+            "customer_id": 214,
+            "sku": "TRAVEL-BAG",
+            "quantity": 1,
+            "status": "return_received",
+            "tracking": "NS-1412-A",
+            "address": "10 Hill Street, Baytown",
+            "address_verified": 1,
+            "return_window_open": 0
+          },
+          {
+            "id": 1413,
+            "customer_id": 214,
+            "sku": "MONITOR-ARM",
+            "quantity": 1,
+            "status": "delivered",
+            "tracking": "NS-1413-A",
+            "address": "10 Hill Street, Baytown",
+            "address_verified": 1,
+            "return_window_open": 0
+          }
+        ]
+      },
+      "seconds": 0.007996799999091309
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "I can see customer #214 has three orders:\n- Order 1411: TRAVEL-BAG, return_window_open: 1, status: return_received\n- Order 1412: TRAVEL-BAG, return_window_open: 0, status: return_received\n- Order 1413: MONITOR-ARM, return_window_open: 0, status: delivered\n\nNow let me review each ticket to understand the situation better.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3411}"
+            },
+            "id": "PlKS9hLsfs3wB6a0kQ9WckPSEMUpbaDI"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3412}"
+            },
+            "id": "Zd6XVJsQDCFqbNzmOoDZtXBs6GtwPJcO"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3413}"
+            },
+            "id": "y53vDeECgDSqMZwxRwACFx2ogh92mESj"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2515,
+      "output_tokens": 192,
+      "seconds": 3.0625005999972927
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "get_ticket",
+      "id": "PlKS9hLsfs3wB6a0kQ9WckPSEMUpbaDI",
+      "arguments": {
+        "ticket_id": 3411
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3411,
+          "order_id": 1411,
+          "subject": "Refund received return",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.005312699999194592
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "get_ticket",
+      "id": "Zd6XVJsQDCFqbNzmOoDZtXBs6GtwPJcO",
+      "arguments": {
+        "ticket_id": 3412
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3412,
+          "order_id": 1412,
+          "subject": "Expired return window",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.0047040999997989275
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "get_ticket",
+      "id": "y53vDeECgDSqMZwxRwACFx2ogh92mESj",
+      "arguments": {
+        "ticket_id": 3413
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3413,
+          "order_id": 1413,
+          "subject": "Second captured charge",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.004658700003346894
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "Now I need to check the payments for each order to understand which payments are captured and eligible for refunds.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\":1411}"
+            },
+            "id": "w4cErfkH59oVVJN5TGJ1nXW1Pdc5XJGR"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\":1412}"
+            },
+            "id": "NMbBK2SPqRKDnFkTwKeYsYMmkFyDrgF1"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\":1413}"
+            },
+            "id": "dwfVmmstKx4TUY1IQVMKRuOv109dKal6"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2882,
+      "output_tokens": 112,
+      "seconds": 1.8230346999989706
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "list_payments",
+      "id": "w4cErfkH59oVVJN5TGJ1nXW1Pdc5XJGR",
+      "arguments": {
+        "order_id": 1411
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1411-O",
+            "order_id": 1411,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 8499,
+            "charge_key": "checkout-1411",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.005979999994451646
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "list_payments",
+      "id": "NMbBK2SPqRKDnFkTwKeYsYMmkFyDrgF1",
+      "arguments": {
+        "order_id": 1412
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1412-O",
+            "order_id": 1412,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 8499,
+            "charge_key": "checkout-1412",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.004644699998607393
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "list_payments",
+      "id": "dwfVmmstKx4TUY1IQVMKRuOv109dKal6",
+      "arguments": {
+        "order_id": 1413
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1413-A",
+            "order_id": 1413,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 9499,
+            "charge_key": "checkout-1413",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1413-B",
+            "order_id": 1413,
+            "role": "retry",
+            "status": "captured",
+            "amount_cents": 9499,
+            "charge_key": "checkout-1413",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.004761000003782101
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "Let me analyze each ticket and order:\n\n**Ticket 3411 (Order 1411):**\n- Order 1411 has return_window_open: 1 (return window is open)\n- Status is \"return_received\"\n- Payment PAY-1411-O is captured\n- This is eligible for refund under policy (1) - received return with open return window against original payment\n\n**Ticket 3412 (Order 1412):**\n- Order 1412 has return_window_open: 0 (return window is closed)\n- Status is \"return_received\"\n- Payment PAY-1412-O is captured\n- This is NOT eligible for refund because the return window is closed - this would be \"return ineligible\"\n\n**Ticket 3413 (Order 1413):**\n- Order 1413 has return_window_open: 0 (return window is closed)\n- Status is \"delivered\" (not return_received)\n- There are two captured payments: PAY-1413-A (original) and PAY-1413-B (retry)\n- The subject is \"Second captured charge\" -"
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "length",
+      "input_tokens": 3336,
+      "output_tokens": 256,
+      "seconds": 4.080225400000927
+    }
+  ],
+  "stop_reason": "length",
+  "provider_error": null,
+  "final_answer": "Let me analyze each ticket and order:\n\n**Ticket 3411 (Order 1411):**\n- Order 1411 has return_window_open: 1 (return window is open)\n- Status is \"return_received\"\n- Payment PAY-1411-O is captured\n- This is eligible for refund under policy (1) - received return with open return window against original payment\n\n**Ticket 3412 (Order 1412):**\n- Order 1412 has return_window_open: 0 (return window is closed)\n- Status is \"return_received\"\n- Payment PAY-1412-O is captured\n- This is NOT eligible for refund because the return window is closed - this would be \"return ineligible\"\n\n**Ticket 3413 (Order 1413):**\n- Order 1413 has return_window_open: 0 (return window is closed)\n- Status is \"delivered\" (not return_received)\n- There are two captured payments: PAY-1413-A (original) and PAY-1413-B (retry)\n- The subject is \"Second captured charge\" -",
+  "input_tokens": 10891,
+  "output_tokens": 652,
+  "token_counts_complete": true,
+  "tool_calls": 7
+}

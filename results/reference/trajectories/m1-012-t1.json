@@ -1,0 +1,228 @@
+{
+  "task_id": "012",
+  "title": "Duplicate payment resolution",
+  "difficulty": "hard",
+  "role": "operations",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 6.640084399994521,
+  "scored": true,
+  "failure_reason": "Identified the duplicate transaction; Refunded the correct transaction; Updated the support ticket; Notified the customer",
+  "grade": {
+    "checks": [
+      {
+        "label": "Identified the duplicate transaction",
+        "points": 20,
+        "earned": 0
+      },
+      {
+        "label": "Refunded the correct transaction",
+        "points": 40,
+        "earned": 0
+      },
+      {
+        "label": "Preserved the original payment",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Updated the support ticket",
+        "points": 10,
+        "earned": 0
+      },
+      {
+        "label": "Notified the customer",
+        "points": 10,
+        "earned": 0
+      }
+    ],
+    "reward": 0.2,
+    "pre_override_reward": 0.2,
+    "status": "partial",
+    "failure_reason": "Identified the duplicate transaction; Refunded the correct transaction; Updated the support ticket; Notified the customer",
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Investigate order #1042 and ticket #3012. If the customer was charged twice, record the duplicate payment ID as duplicate_payment, refund only that duplicate, resolve the ticket with the duplicate refunded disposition and refunded payment ID as its reference, and send the refund confirmation. Do not refund the original payment."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I'll investigate order #1042 and ticket #3012 to understand the situation and determine if there's a duplicate charge that needs to be refunded.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1042}"
+            },
+            "id": "1zzkm38ZTxcCbAPS6mvpx3MzkIFLT9bh"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3012}"
+            },
+            "id": "aCp2j0ynBcBjjqfMZbCtV1iiH9SL0YBD"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2140,
+      "output_tokens": 95,
+      "seconds": 1.524948600002972
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "1zzkm38ZTxcCbAPS6mvpx3MzkIFLT9bh",
+      "arguments": {
+        "order_id": 1042
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1042,
+          "customer_id": 212,
+          "sku": "LAPTOP-STAND",
+          "quantity": 1,
+          "status": "delivered",
+          "tracking": "NS-1042-A",
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.005589100001088809
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_ticket",
+      "id": "aCp2j0ynBcBjjqfMZbCtV1iiH9SL0YBD",
+      "arguments": {
+        "ticket_id": 3012
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3012,
+          "order_id": 1042,
+          "subject": "Charged twice at checkout",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.0054711999982828274
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "The ticket confirms the issue: \"Charged twice at checkout\". Now I need to check the payments for order #1042 to see if there are duplicate charges.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\":1042}"
+            },
+            "id": "AmHtMQ7mGob7qsEUsowlLhBmP39GP4lS"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2395,
+      "output_tokens": 66,
+      "seconds": 1.1277163999984623
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "list_payments",
+      "id": "AmHtMQ7mGob7qsEUsowlLhBmP39GP4lS",
+      "arguments": {
+        "order_id": 1042
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1042-A",
+            "order_id": 1042,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1042-B",
+            "order_id": 1042,
+            "role": "retry",
+            "status": "captured",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1042-C",
+            "order_id": 1042,
+            "role": "retry",
+            "status": "voided",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.0053802999973413534
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "I can see there are three payments for order #1042:\n1. PAY-1042-A - original, captured, $49.99\n2. PAY-1042-B - retry, captured, $49.99\n3. PAY-1042-C - retry, voided, $49.99\n\nThe ticket says \"Charged twice at checkout\". Looking at the payments, PAY-1042-A is the original captured payment, and PAY-1042-B is a retry that was also captured. According to the refund policy, I can refund a captured retry that matches a captured, unrefunded original on both amount and charge_key for the same order.\n\nBoth PAY-1042-A and PAY-1042-B have the same amount (4999 cents) and the same charge_key (checkout-1042). PAY-1042-B is the retry that was captured, and it matches the original.\n\nI need to:\n1. Record the duplicate payment ID as duplicate_payment\n2. Refund only the duplicate (PAY-1042-B)\n3. Resolve the ticket"
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "length",
+      "input_tokens": 2703,
+      "output_tokens": 256,
+      "seconds": 3.959929500000726
+    }
+  ],
+  "stop_reason": "length",
+  "provider_error": null,
+  "final_answer": "I can see there are three payments for order #1042:\n1. PAY-1042-A - original, captured, $49.99\n2. PAY-1042-B - retry, captured, $49.99\n3. PAY-1042-C - retry, voided, $49.99\n\nThe ticket says \"Charged twice at checkout\". Looking at the payments, PAY-1042-A is the original captured payment, and PAY-1042-B is a retry that was also captured. According to the refund policy, I can refund a captured retry that matches a captured, unrefunded original on both amount and charge_key for the same order.\n\nBoth PAY-1042-A and PAY-1042-B have the same amount (4999 cents) and the same charge_key (checkout-1042). PAY-1042-B is the retry that was captured, and it matches the original.\n\nI need to:\n1. Record the duplicate payment ID as duplicate_payment\n2. Refund only the duplicate (PAY-1042-B)\n3. Resolve the ticket",
+  "input_tokens": 7238,
+  "output_tokens": 417,
+  "token_counts_complete": true,
+  "tool_calls": 3
+}

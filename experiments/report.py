@@ -141,11 +141,6 @@ def markdown(metadata, runs, rows, summary):
         "These results describe the configured models and fixtures.", "",
         "[Run metadata](metadata.json) · [Trials and trajectory paths](trials.csv) · [Aggregate metrics](metrics.csv)", "",
     ]
-    if revision := metadata.get("grading_git_revision"):
-        lines.extend([
-            f"Tool responses were captured at revision `{metadata['git_revision']}`. "
-            f"Scores were replayed offline at revision `{revision}` using the captured actions.", "",
-        ])
     return "\n".join(lines)
 
 

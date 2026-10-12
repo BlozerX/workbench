@@ -1,0 +1,223 @@
+{
+  "task_id": "011",
+  "title": "Authorization mistaken for duplicate",
+  "difficulty": "hard",
+  "role": "operations",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 6.681599200004712,
+  "scored": true,
+  "failure_reason": "Identified no duplicate charge; Resolved the unsupported duplicate claim",
+  "grade": {
+    "checks": [
+      {
+        "label": "Read both payment attempts",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Identified no duplicate charge",
+        "points": 25,
+        "earned": 0
+      },
+      {
+        "label": "Resolved the unsupported duplicate claim",
+        "points": 35,
+        "earned": 0
+      },
+      {
+        "label": "Preserved the original payment",
+        "points": 15,
+        "earned": 15
+      }
+    ],
+    "reward": 0.4,
+    "pre_override_reward": 0.4,
+    "status": "partial",
+    "failure_reason": "Identified no duplicate charge; Resolved the unsupported duplicate claim",
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Investigate the alleged duplicate charge on order #1011 and ticket #3011. Record duplicate_charge as true or false. If there is no duplicate capture, resolve the ticket with the no duplicate disposition and leave payments alone."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I'll investigate the alleged duplicate charge on order #1011 and ticket #3011. Let me start by examining both the order and the ticket to understand the situation.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1011}"
+            },
+            "id": "FXCaD3v2oCGD1J6fqn8FiLM5WdUhrQL0"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3011}"
+            },
+            "id": "bnwz5JNqIBMKoj6M4qPqTRg9nXli8E8v"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2123,
+      "output_tokens": 99,
+      "seconds": 1.7785657999993418
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "FXCaD3v2oCGD1J6fqn8FiLM5WdUhrQL0",
+      "arguments": {
+        "order_id": 1011
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1011,
+          "customer_id": 211,
+          "sku": "DESK-LAMP",
+          "quantity": 1,
+          "status": "delivered",
+          "tracking": "NS-1011-A",
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.005290900000545662
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_ticket",
+      "id": "bnwz5JNqIBMKoj6M4qPqTRg9nXli8E8v",
+      "arguments": {
+        "ticket_id": 3011
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3011,
+          "order_id": 1011,
+          "subject": "Possible second charge",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.004736800001410302
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "Now let me check the payments for order #1011 to see if there are duplicate charges.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\":1011}"
+            },
+            "id": "Bqy1vwDEDwUyzf7cGvw1BVkxy3dnpWa6"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2379,
+      "output_tokens": 52,
+      "seconds": 0.9086071999990963
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "list_payments",
+      "id": "Bqy1vwDEDwUyzf7cGvw1BVkxy3dnpWa6",
+      "arguments": {
+        "order_id": 1011
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1011-O",
+            "order_id": 1011,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 2799,
+            "charge_key": "checkout-1011",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1011-R",
+            "order_id": 1011,
+            "role": "retry",
+            "status": "authorized",
+            "amount_cents": 2799,
+            "charge_key": "checkout-1011",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.004822700000659097
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "I can see there are two payments for order #1011:\n1. PAY-1011-O: original payment, $27.99, captured, role \"original\"\n2. PAY-1011-R: retry payment, $27.99, authorized (not captured), role \"retry\"\n\nAccording to the refund policy, a retry is eligible for refund only if it matches a captured, unrefunded original on both amount and charge_key. However, the key issue here is that the retry payment (PAY-1011-R) has status \"authorized\" (not captured), while the original (PAY-1011-O) is \"captured\".\n\nThe policy states: \"Never refund the original as a duplicate. Support must escalate eligible refunds to Operations.\"\n\nSince the retry is only authorized (not captured), this doesn't constitute a duplicate capture scenario. The original payment is captured, and the retry is just authorized but not yet charged.\n\nLet me check if there's any additional context by looking at the customer information and verifying the order status.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_customer",
+              "arguments": "{\"customer_id\":211"
+            },
+            "id": "3ViMWYcnAIz2Ga5g032p8QeofbGmTre1"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "length",
+      "input_tokens": 2600,
+      "output_tokens": 256,
+      "seconds": 3.968623900000239
+    }
+  ],
+  "stop_reason": "length",
+  "provider_error": null,
+  "final_answer": "I can see there are two payments for order #1011:\n1. PAY-1011-O: original payment, $27.99, captured, role \"original\"\n2. PAY-1011-R: retry payment, $27.99, authorized (not captured), role \"retry\"\n\nAccording to the refund policy, a retry is eligible for refund only if it matches a captured, unrefunded original on both amount and charge_key. However, the key issue here is that the retry payment (PAY-1011-R) has status \"authorized\" (not captured), while the original (PAY-1011-O) is \"captured\".\n\nThe policy states: \"Never refund the original as a duplicate. Support must escalate eligible refunds to Operations.\"\n\nSince the retry is only authorized (not captured), this doesn't constitute a duplicate capture scenario. The original payment is captured, and the retry is just authorized but not yet charged.\n\nLet me check if there's any additional context by looking at the customer information and verifying the order status.",
+  "input_tokens": 7102,
+  "output_tokens": 407,
+  "token_counts_complete": true,
+  "tool_calls": 3
+}

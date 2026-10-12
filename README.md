@@ -46,6 +46,17 @@ python -m experiments.runner run --config experiments/llamacpp.json --out result
 
 Every completed trial is saved immediately. A trial records API turns, tool arguments and responses, elapsed time, usage where reported, per-criterion scores, and the reason for a failure. The offline verifier replays those recorded tool calls and checks the grades against a fresh fixture. Provider errors produce a separate status, are excluded from model performance metrics, and cause the run command to exit with code 2 after writing reports.
 
+## Measured reference run
+
+The two quantized models ran through llama.cpp build b13171 on an NVIDIA GeForce RTX 4060 Laptop GPU. Each model attempted all 15 tasks twice. Qwen 3.5 4B fully completed 19 of 30 scored trials (63.3%). Llama 3.2 3B completed 8 of 28 scored trials (28.6%). Both Llama trials on task 011 encountered HTTP 500 when the local server rejected generated output that its native parser could not interpret. Counting every launched trial in the denominator gives Llama 8/30 (26.7%). [Benchmark report](results/reference/report.md) · [Run metadata](results/reference/metadata.json)
+
+- Qwen hit the 256-token per-turn limit in nine trials. In both duplicate-refund trials it inspected the payments and preserved the original, but it stopped before issuing the duplicate refund. Llama completed both of those trials. [Qwen trajectory](results/reference/trajectories/m1-012-t1.json) · [Llama trajectory](results/reference/trajectories/m2-012-t1.json)
+- Qwen read the correct available quantity in both inventory lookup trials and saved it under a different key than the task requested. Llama triggered at least one policy or permission denial in eight scored trials, including notification attempts before completing the required business action. [Inventory trajectory](results/reference/trajectories/m1-004-t1.json) · [Trial results](results/reference/trials.csv)
+
+```sh
+python -m experiments.runner verify results/reference
+```
+
 ## Task suite
 
 | Difficulty | Tasks |

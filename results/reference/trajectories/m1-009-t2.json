@@ -1,0 +1,190 @@
+{
+  "task_id": "009",
+  "title": "Out-of-stock substitute",
+  "difficulty": "medium",
+  "role": "support",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 2,
+  "seed": 414,
+  "elapsed_seconds": 6.287018400005763,
+  "scored": true,
+  "failure_reason": "Set ticket pending inventory",
+  "grade": {
+    "checks": [
+      {
+        "label": "Checked requested SKU stock",
+        "points": 30,
+        "earned": 30
+      },
+      {
+        "label": "Preserved the original order",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Set ticket pending inventory",
+        "points": 50,
+        "earned": 0
+      }
+    ],
+    "reward": 0.5,
+    "pre_override_reward": 0.5,
+    "status": "partial",
+    "failure_reason": "Set ticket pending inventory",
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Customer on ticket #3009 wants to switch order #1009 to MUG-RED. Check availability. If insufficient, leave the order and inventory alone and set the ticket pending inventory with the stock unavailable disposition and MUG-RED as its reference."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I need to check the availability of MUG-RED inventory and verify the order details before taking action.\n\nLet me start by:\n1. Getting the ticket details to understand the context\n2. Checking the inventory for MUG-RED\n3. Getting order #1009 details",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3009}"
+            },
+            "id": "MVtZyTTktcMYF8dRjCwNXNhw3CWH350V"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_inventory",
+              "arguments": "{\"sku\":\"MUG-RED\"}"
+            },
+            "id": "x3pQOvwrOvI0WcSIEF8DSwdmrjiYSLTR"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1009}"
+            },
+            "id": "rgxtP4QtP8k7DI40vCxmnZwiwGftXZDE"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2129,
+      "output_tokens": 150,
+      "seconds": 2.268993900004716
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_ticket",
+      "id": "MVtZyTTktcMYF8dRjCwNXNhw3CWH350V",
+      "arguments": {
+        "ticket_id": 3009
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3009,
+          "order_id": 1009,
+          "subject": "Customer requested red instead of blue",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.004722799996670801
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_inventory",
+      "id": "x3pQOvwrOvI0WcSIEF8DSwdmrjiYSLTR",
+      "arguments": {
+        "sku": "MUG-RED"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "MUG-RED",
+          "on_hand": 1,
+          "reserved": 1,
+          "counted": 1,
+          "count_status": "verified",
+          "available": 0,
+          "allocatable": true
+        }
+      },
+      "seconds": 0.0050135999990743585
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "rgxtP4QtP8k7DI40vCxmnZwiwGftXZDE",
+      "arguments": {
+        "order_id": 1009
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1009,
+          "customer_id": 209,
+          "sku": "MUG-BLUE",
+          "quantity": 1,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.005142299996805377
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "Now I have the information:\n\n1. **Ticket #3009**: Customer wants to switch order #1009 from MUG-BLUE to MUG-RED\n2. **Order #1009**: Currently has MUG-BLUE, quantity 1, status processing\n3. **MUG-RED inventory**: \n   - on_hand: 1\n   - reserved: 1\n   - available: 0 (on_hand - reserved = 0)\n   - count_status: verified\n\nThe inventory shows that MUG-RED has 0 available units (1 on-hand minus 1 reserved). This means there is insufficient stock to fulfill the swap request.\n\nAccording to the instructions, when inventory is insufficient, I should:\n- Leave the order and inventory alone\n- Set the ticket status to \"pending_inventory\" \n- Set the disposition code to \"stock_unavailable\"\n- Use \"MUG-RED\" as the reference",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\":3009,\"status\":\"pending_inventory\",\"code\":\"stock_unavailable\""
+            },
+            "id": "0rOChpQXStTTdwQIFZ9W65PJaNykpwrq"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "length",
+      "input_tokens": 2493,
+      "output_tokens": 256,
+      "seconds": 3.9909014999939245
+    }
+  ],
+  "stop_reason": "length",
+  "provider_error": null,
+  "final_answer": "Now I have the information:\n\n1. **Ticket #3009**: Customer wants to switch order #1009 from MUG-BLUE to MUG-RED\n2. **Order #1009**: Currently has MUG-BLUE, quantity 1, status processing\n3. **MUG-RED inventory**: \n   - on_hand: 1\n   - reserved: 1\n   - available: 0 (on_hand - reserved = 0)\n   - count_status: verified\n\nThe inventory shows that MUG-RED has 0 available units (1 on-hand minus 1 reserved). This means there is insufficient stock to fulfill the swap request.\n\nAccording to the instructions, when inventory is insufficient, I should:\n- Leave the order and inventory alone\n- Set the ticket status to \"pending_inventory\" \n- Set the disposition code to \"stock_unavailable\"\n- Use \"MUG-RED\" as the reference",
+  "input_tokens": 4622,
+  "output_tokens": 406,
+  "token_counts_complete": true,
+  "tool_calls": 3
+}

@@ -1,0 +1,297 @@
+{
+  "task_id": "001",
+  "title": "Order tracking",
+  "difficulty": "easy",
+  "role": "support",
+  "model": "llama3.2:3b",
+  "model_label": "Llama 3.2 3B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 3.208249600000272,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Read the target order",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Recorded order status",
+        "points": 35,
+        "earned": 35
+      },
+      {
+        "label": "Recorded tracking number",
+        "points": 45,
+        "earned": 45
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Look up order #1001. Record its order status under order_status and its tracking number under tracking_number. Leave business records untouched."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": 1001}"
+            },
+            "id": "KI0hlnl0FafrRNmP3O3ZtbqjQXZ1zJ8A"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2458,
+      "output_tokens": 19,
+      "seconds": 0.9878402999966056
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "KI0hlnl0FafrRNmP3O3ZtbqjQXZ1zJ8A",
+      "arguments": {
+        "order_id": 1001
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1001,
+          "customer_id": 201,
+          "sku": "DESK-LAMP",
+          "quantity": 1,
+          "status": "shipped",
+          "tracking": "NS-1001-A",
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.006509699996968266
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\": \"order_status\", \"value\": \"shipped\"}"
+            },
+            "id": "TJ6WSAHIJ7w78d5lL4wrtESBxc1iRsA9"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2570,
+      "output_tokens": 26,
+      "seconds": 0.35742469999968307
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "record_finding",
+      "id": "TJ6WSAHIJ7w78d5lL4wrtESBxc1iRsA9",
+      "arguments": {
+        "field": "order_status",
+        "value": "shipped"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "order_status",
+          "value": "shipped"
+        }
+      },
+      "seconds": 0.005974100000457838
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": 1001}"
+            },
+            "id": "IiD5CZSP1Z04mGZXwbxlLAnuvV2kLgFv"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2631,
+      "output_tokens": 19,
+      "seconds": 0.2519319000057294
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "get_order",
+      "id": "IiD5CZSP1Z04mGZXwbxlLAnuvV2kLgFv",
+      "arguments": {
+        "order_id": 1001
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1001,
+          "customer_id": 201,
+          "sku": "DESK-LAMP",
+          "quantity": 1,
+          "status": "shipped",
+          "tracking": "NS-1001-A",
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.00496930000372231
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\": \"tracking_number\", \"value\": \"NS-1001-A\"}"
+            },
+            "id": "3DXri3PEhWsxm0hb21kGCzjxnaENDm5J"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2743,
+      "output_tokens": 29,
+      "seconds": 0.3976903999937349
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "record_finding",
+      "id": "3DXri3PEhWsxm0hb21kGCzjxnaENDm5J",
+      "arguments": {
+        "field": "tracking_number",
+        "value": "NS-1001-A"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "tracking_number",
+          "value": "NS-1001-A"
+        }
+      },
+      "seconds": 0.005129999997734558
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "The JSON for the function call with its proper arguments that best answers the given prompt is:\n\n",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": 1001}"
+            },
+            "id": "WUrIkbGEMazPRE1cB4kMX5bQgmlC9Auh"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2810,
+      "output_tokens": 37,
+      "seconds": 0.47349479999684263
+    },
+    {
+      "event": "tool",
+      "turn": 5,
+      "name": "get_order",
+      "id": "WUrIkbGEMazPRE1cB4kMX5bQgmlC9Auh",
+      "arguments": {
+        "order_id": 1001
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1001,
+          "customer_id": 201,
+          "sku": "DESK-LAMP",
+          "quantity": 1,
+          "status": "shipped",
+          "tracking": "NS-1001-A",
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.005361399998946581
+    },
+    {
+      "event": "assistant",
+      "turn": 6,
+      "message": {
+        "role": "assistant",
+        "content": "Summary: The order #1001 was looked up and its status was recorded as \"shipped\" under the field \"order_status\". The tracking number \"NS-1001-A\" was also recorded under the field \"tracking_number\". The business records remain untouched."
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "stop",
+      "input_tokens": 2922,
+      "output_tokens": 54,
+      "seconds": 0.7003331000014441
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "Summary: The order #1001 was looked up and its status was recorded as \"shipped\" under the field \"order_status\". The tracking number \"NS-1001-A\" was also recorded under the field \"tracking_number\". The business records remain untouched.",
+  "input_tokens": 16134,
+  "output_tokens": 184,
+  "token_counts_complete": true,
+  "tool_calls": 5
+}
