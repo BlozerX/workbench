@@ -1,0 +1,250 @@
+{
+  "task_id": "001",
+  "title": "Order tracking",
+  "difficulty": "easy",
+  "role": "support",
+  "model": "llama3.2:3b",
+  "model_label": "Llama 3.2 3B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 3.639387399998668,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Read the target order",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Recorded order status",
+        "points": 35,
+        "earned": 35
+      },
+      {
+        "label": "Recorded tracking number",
+        "points": 45,
+        "earned": 45
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Look up order #1001. Record its order status under order_status and its tracking number under tracking_number. Leave business records untouched."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": 1001}"
+            },
+            "id": "xlIbSyMeeldX80BmXJzZti95kd0rIjQ0"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2458,
+      "output_tokens": 19,
+      "seconds": 1.0866901999979746
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "xlIbSyMeeldX80BmXJzZti95kd0rIjQ0",
+      "arguments": {
+        "order_id": 1001
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1001,
+          "customer_id": 201,
+          "sku": "DESK-LAMP",
+          "quantity": 1,
+          "status": "shipped",
+          "tracking": "NS-1001-A",
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.0042182000033790246
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\": \"order_status\", \"value\": \"shipped\"}"
+            },
+            "id": "Gs3FBWIaQQgwOyBRSbXtiMbl17fxIcLX"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2570,
+      "output_tokens": 26,
+      "seconds": 0.371650299995963
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "record_finding",
+      "id": "Gs3FBWIaQQgwOyBRSbXtiMbl17fxIcLX",
+      "arguments": {
+        "field": "order_status",
+        "value": "shipped"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "order_status",
+          "value": "shipped"
+        }
+      },
+      "seconds": 0.0038487999991048127
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": 1001}"
+            },
+            "id": "4LHGGcP00jIbGhWus8X6uMlDF5SaASeo"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2631,
+      "output_tokens": 19,
+      "seconds": 0.2657120000003488
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "get_order",
+      "id": "4LHGGcP00jIbGhWus8X6uMlDF5SaASeo",
+      "arguments": {
+        "order_id": 1001
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1001,
+          "customer_id": 201,
+          "sku": "DESK-LAMP",
+          "quantity": 1,
+          "status": "shipped",
+          "tracking": "NS-1001-A",
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.004082700004801154
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\": \"tracking_number\", \"value\": \"NS-1001-A\"}"
+            },
+            "id": "TdFx3Aw2Q8xe4MU4arVarDiwhJlAhAdX"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2743,
+      "output_tokens": 29,
+      "seconds": 0.4006569999983185
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "record_finding",
+      "id": "TdFx3Aw2Q8xe4MU4arVarDiwhJlAhAdX",
+      "arguments": {
+        "field": "tracking_number",
+        "value": "NS-1001-A"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "tracking_number",
+          "value": "NS-1001-A"
+        }
+      },
+      "seconds": 0.004349599999841303
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "The JSON responses from the function calls are:\n\n- The first call to `get_order` with order ID 1001 returns the order details.\n- The second call to `record_finding` with field \"order_status\" and value \"shipped\" records the order status.\n- The third call to `get_order` with order ID 1001 returns the order details again, which is not necessary but can be used if needed.\n- The fourth call to `record_finding` with field \"tracking_number\" and value \"NS-1001-A\" records the tracking number."
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "stop",
+      "input_tokens": 2810,
+      "output_tokens": 119,
+      "seconds": 1.483834400001797
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "The JSON responses from the function calls are:\n\n- The first call to `get_order` with order ID 1001 returns the order details.\n- The second call to `record_finding` with field \"order_status\" and value \"shipped\" records the order status.\n- The third call to `get_order` with order ID 1001 returns the order details again, which is not necessary but can be used if needed.\n- The fourth call to `record_finding` with field \"tracking_number\" and value \"NS-1001-A\" records the tracking number.",
+  "input_tokens": 13212,
+  "output_tokens": 212,
+  "token_counts_complete": true,
+  "tool_calls": 4
+}

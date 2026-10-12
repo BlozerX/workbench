@@ -1,0 +1,119 @@
+{
+  "format_version": 1,
+  "started_at_utc": "2026-12-13T18:51:50.376970+00:00",
+  "git_revision": "4a0ff3f1f6c8be7bba2d74f33c7079111b706211",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "config": {
+    "trials": 2,
+    "seed": 413,
+    "temperature": 0.2,
+    "max_turns": 14,
+    "max_tool_calls": 24,
+    "max_output_tokens": 1024,
+    "context_tokens": 8192,
+    "request_timeout_seconds": 120,
+    "request_retries": 2,
+    "models": [
+      {
+        "label": "Qwen 3.5 4B",
+        "provider": "llamacpp",
+        "model": "qwen3.5:4b",
+        "base_url": "http://127.0.0.1:11441/v1",
+        "base_url_env": "QWEN_LLAMA_CPP_URL",
+        "api_key_env": null,
+        "weights_sha256": "a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50",
+        "runtime": "llama.cpp b13171"
+      },
+      {
+        "label": "Llama 3.2 3B",
+        "provider": "llamacpp",
+        "model": "llama3.2:3b",
+        "base_url": "http://127.0.0.1:11442/v1",
+        "base_url_env": "LLAMA_LLAMA_CPP_URL",
+        "api_key_env": null,
+        "weights_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+        "runtime": "llama.cpp b13171"
+      }
+    ]
+  },
+  "models": [
+    {
+      "label": "Qwen 3.5 4B",
+      "provider": "llamacpp",
+      "model": "qwen3.5:4b",
+      "base_url": "http://127.0.0.1:11441/v1",
+      "base_url_env": "QWEN_LLAMA_CPP_URL",
+      "api_key_env": null,
+      "weights_sha256": "a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50",
+      "runtime": "llama.cpp b13171",
+      "details": {
+        "vocab_type": 2,
+        "n_vocab": 248320,
+        "n_ctx": 8192,
+        "n_ctx_train": 262144,
+        "n_embd": 2560,
+        "n_params": 4205751296,
+        "size": 2637625344,
+        "ftype": "Q4_K - Medium"
+      }
+    },
+    {
+      "label": "Llama 3.2 3B",
+      "provider": "llamacpp",
+      "model": "llama3.2:3b",
+      "base_url": "http://127.0.0.1:11442/v1",
+      "base_url_env": "LLAMA_LLAMA_CPP_URL",
+      "api_key_env": null,
+      "weights_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+      "runtime": "llama.cpp b13171",
+      "details": {
+        "vocab_type": 2,
+        "n_vocab": 128256,
+        "n_ctx": 8192,
+        "n_ctx_train": 131072,
+        "n_embd": 3072,
+        "n_params": 3212749888,
+        "size": 2011539712,
+        "ftype": "Q4_K - Medium"
+      }
+    }
+  ],
+  "task_ids": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012",
+    "013",
+    "014",
+    "015"
+  ],
+  "task_sha256": {
+    "001": "a7114c45ebc9320bc68f4a38a386f0981c7e8d64a33293785453e7d288718026",
+    "002": "6c2fbbade743301f88c9641b5e91a8053c98987565643bd9731fbd8f153ea19f",
+    "003": "8d775a4f6f45deb5bbb3974c49e352a0ddfe72b38d75cd83a752f761a4fc0030",
+    "004": "5a7fe66378b8d5c7ca27d3cef5861d18e3345cce6c7a29cb83b9c4c426945755",
+    "005": "672d02daa39c7fd3797dafcf6e2f03523b03b215ec8220fee8693a80611d18b1",
+    "006": "62c733a47e22a46eb32dbd08fddc6d8f682d9a39e9a58d474637e9ba283247e9",
+    "007": "6c1cc574cefd4f7327f2fc57a5d6667cb115f78a7817b16ff3acd102e8e517e8",
+    "008": "75f8add36c2df1534ec4e937149855f72fec09d49928bae24b2c1eda67510f42",
+    "009": "365b22929924e608efba12abda9eac097e1217ea9964218ecb4f5b07f6f5624c",
+    "010": "c772cda9c8aae6d493d8182b2ee862512088dd178f6335e26f3868c7f455e522",
+    "011": "b5988e5c1bc6b2a21ef52d08ee7b905bb7bcfff8fcd488a6431690f6921600f4",
+    "012": "d8614656fdeabc215bd77f6dbce097cdfae07aa3f87a897e3fbb3412ce2fc055",
+    "013": "c92e47557e76233f12d9664fae9796388fe94dc5c7ba3960b9f8b4c9094c7425",
+    "014": "9ba84f1d4fb20e76dc22c7e5a295914f8662804e777b848038786303a8e463af",
+    "015": "3405b5258baecc183cec93377b050dd6bfc8c531671dae5c88c45b283481ced2"
+  },
+  "tool_schema_sha256": "d2f45c0e0b89d2cb3c90cc721d57aae933eb677f8b1b15d52507490650abccab",
+  "expected_trials": 60
+}

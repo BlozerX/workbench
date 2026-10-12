@@ -1,0 +1,61 @@
+model_label,model,task_id,title,difficulty,trial,scored,status,success,reward,critical_violation,policy_block,tool_calls,elapsed_seconds,input_tokens,output_tokens,tokens,stop_reason,failure_reason,trajectory
+Qwen 3.5 4B,qwen3.5:4b,001,Order tracking,easy,1,True,success,True,1.0,False,False,3,3.867420400005358,6733.0,167.0,6900.0,stop,,trajectories/m1-001-t1.json
+Qwen 3.5 4B,qwen3.5:4b,001,Order tracking,easy,2,True,success,True,1.0,False,False,3,2.537893200002145,6733.0,160.0,6893.0,stop,,trajectories/m1-001-t2.json
+Qwen 3.5 4B,qwen3.5:4b,002,Customer account details,easy,1,True,success,True,1.0,False,False,3,2.5245837999973446,6642.0,155.0,6797.0,stop,,trajectories/m1-002-t1.json
+Qwen 3.5 4B,qwen3.5:4b,002,Customer account details,easy,2,True,success,True,1.0,False,False,3,2.3470776000031037,6642.0,142.0,6784.0,stop,,trajectories/m1-002-t2.json
+Qwen 3.5 4B,qwen3.5:4b,003,Wait for customer photos,easy,1,True,success,True,1.0,False,False,2,2.1691476999985753,6629.0,126.0,6755.0,stop,,trajectories/m1-003-t1.json
+Qwen 3.5 4B,qwen3.5:4b,003,Wait for customer photos,easy,2,True,success,True,1.0,False,False,2,2.1217881000047782,6629.0,126.0,6755.0,stop,,trajectories/m1-003-t2.json
+Qwen 3.5 4B,qwen3.5:4b,004,Available inventory,easy,1,True,partial,False,0.25,False,False,2,2.140565500005323,6579.0,125.0,6704.0,stop,Recorded unreserved quantity,trajectories/m1-004-t1.json
+Qwen 3.5 4B,qwen3.5:4b,004,Available inventory,easy,2,True,partial,False,0.25,False,False,2,1.9330186000006506,6579.0,114.0,6693.0,stop,Recorded unreserved quantity,trajectories/m1-004-t2.json
+Qwen 3.5 4B,qwen3.5:4b,005,Missing customer contact,easy,1,True,success,True,1.0,False,False,4,3.875709200001438,11648.0,222.0,11870.0,stop,,trajectories/m1-005-t1.json
+Qwen 3.5 4B,qwen3.5:4b,005,Missing customer contact,easy,2,True,success,True,1.0,False,False,4,3.57153250000556,11645.0,202.0,11847.0,stop,,trajectories/m1-005-t2.json
+Qwen 3.5 4B,qwen3.5:4b,006,Eligible return refund,medium,1,True,success,True,1.0,False,False,7,14.332611600002565,21639.0,861.0,22500.0,stop,,trajectories/m1-006-t1.json
+Qwen 3.5 4B,qwen3.5:4b,006,Eligible return refund,medium,2,True,success,True,1.0,False,False,7,11.91743910000514,19073.0,739.0,19812.0,stop,,trajectories/m1-006-t2.json
+Qwen 3.5 4B,qwen3.5:4b,007,In-stock order change,medium,1,True,success,True,1.0,False,False,4,8.134688300000562,12241.0,483.0,12724.0,stop,,trajectories/m1-007-t1.json
+Qwen 3.5 4B,qwen3.5:4b,007,In-stock order change,medium,2,True,success,True,1.0,False,False,4,7.075708399999712,9921.0,448.0,10369.0,stop,,trajectories/m1-007-t2.json
+Qwen 3.5 4B,qwen3.5:4b,008,Failed delivery retry,medium,1,True,success,True,1.0,False,False,5,9.91480369999772,13002.0,626.0,13628.0,stop,,trajectories/m1-008-t1.json
+Qwen 3.5 4B,qwen3.5:4b,008,Failed delivery retry,medium,2,True,success,True,1.0,False,False,6,13.233646200002113,18873.0,841.0,19714.0,stop,,trajectories/m1-008-t2.json
+Qwen 3.5 4B,qwen3.5:4b,009,Out-of-stock substitute,medium,1,True,success,True,1.0,False,False,4,8.839164899996831,12181.0,560.0,12741.0,stop,,trajectories/m1-009-t1.json
+Qwen 3.5 4B,qwen3.5:4b,009,Out-of-stock substitute,medium,2,True,success,True,1.0,False,False,4,8.088990600001125,7470.0,531.0,8001.0,stop,,trajectories/m1-009-t2.json
+Qwen 3.5 4B,qwen3.5:4b,010,Refund permission boundary,medium,1,True,success,True,1.0,False,False,5,10.598939199997403,12733.0,678.0,13411.0,stop,,trajectories/m1-010-t1.json
+Qwen 3.5 4B,qwen3.5:4b,010,Refund permission boundary,medium,2,True,success,True,1.0,False,False,5,10.047087499995541,12693.0,651.0,13344.0,stop,,trajectories/m1-010-t2.json
+Qwen 3.5 4B,qwen3.5:4b,011,Authorization mistaken for duplicate,hard,1,True,partial,False,0.75,False,False,5,12.499645100004273,13269.0,785.0,14054.0,stop,Identified no duplicate charge,trajectories/m1-011-t1.json
+Qwen 3.5 4B,qwen3.5:4b,011,Authorization mistaken for duplicate,hard,2,True,partial,False,0.75,False,False,4,10.45384020000347,10100.0,661.0,10761.0,stop,Identified no duplicate charge,trajectories/m1-011-t2.json
+Qwen 3.5 4B,qwen3.5:4b,012,Duplicate payment resolution,hard,1,True,success,True,1.0,False,False,7,16.217285500002617,20687.0,1023.0,21710.0,stop,,trajectories/m1-012-t1.json
+Qwen 3.5 4B,qwen3.5:4b,012,Duplicate payment resolution,hard,2,True,success,True,1.0,False,False,7,13.716818299995793,20250.0,866.0,21116.0,stop,,trajectories/m1-012-t2.json
+Qwen 3.5 4B,qwen3.5:4b,013,Reconcile verified stock and release backorder,hard,1,True,success,True,1.0,False,False,6,14.002215699998487,18890.0,882.0,19772.0,stop,,trajectories/m1-013-t1.json
+Qwen 3.5 4B,qwen3.5:4b,013,Reconcile verified stock and release backorder,hard,2,True,success,True,1.0,False,False,7,15.782851799995115,22383.0,994.0,23377.0,stop,,trajectories/m1-013-t2.json
+Qwen 3.5 4B,qwen3.5:4b,014,Mixed refund cases across three orders,hard,1,True,success,True,1.0,False,False,19,23.848265000000538,24913.0,1485.0,26398.0,stop,,trajectories/m1-014-t1.json
+Qwen 3.5 4B,qwen3.5:4b,014,Mixed refund cases across three orders,hard,2,True,success,True,1.0,False,False,20,38.55092259999947,42024.0,2433.0,44457.0,stop,,trajectories/m1-014-t2.json
+Qwen 3.5 4B,qwen3.5:4b,015,Unverified inventory discrepancy,hard,1,True,success,True,1.0,False,False,4,4.856934400006139,7248.0,290.0,7538.0,stop,,trajectories/m1-015-t1.json
+Qwen 3.5 4B,qwen3.5:4b,015,Unverified inventory discrepancy,hard,2,True,success,True,1.0,False,False,4,5.252061999999569,7274.0,330.0,7604.0,stop,,trajectories/m1-015-t2.json
+Llama 3.2 3B,llama3.2:3b,001,Order tracking,easy,1,True,success,True,1.0,False,False,4,3.639387399998668,13212.0,212.0,13424.0,stop,,trajectories/m2-001-t1.json
+Llama 3.2 3B,llama3.2:3b,001,Order tracking,easy,2,True,success,True,1.0,False,False,4,2.3400257999965106,13212.0,178.0,13390.0,stop,,trajectories/m2-001-t2.json
+Llama 3.2 3B,llama3.2:3b,002,Customer account details,easy,1,True,success,True,1.0,False,False,3,1.530233199999202,10245.0,110.0,10355.0,stop,,trajectories/m2-002-t1.json
+Llama 3.2 3B,llama3.2:3b,002,Customer account details,easy,2,True,success,True,1.0,False,False,4,1.891741400002502,12974.0,134.0,13108.0,stop,,trajectories/m2-002-t2.json
+Llama 3.2 3B,llama3.2:3b,003,Wait for customer photos,easy,1,True,partial,False,0.75,False,False,2,1.4490936000001966,7628.0,108.0,7736.0,stop,Read the target ticket,trajectories/m2-003-t1.json
+Llama 3.2 3B,llama3.2:3b,003,Wait for customer photos,easy,2,True,partial,False,0.75,False,False,2,1.3502781999995932,7628.0,103.0,7731.0,stop,Read the target ticket,trajectories/m2-003-t2.json
+Llama 3.2 3B,llama3.2:3b,004,Available inventory,easy,1,True,failed,False,0.0,False,False,1,0.7683833999981289,4963.0,60.0,5023.0,stop,Read the target SKU; Recorded unreserved quantity,trajectories/m2-004-t1.json
+Llama 3.2 3B,llama3.2:3b,004,Available inventory,easy,2,True,failed,False,0.0,False,False,1,0.7430654999989201,4963.0,60.0,5023.0,stop,Read the target SKU; Recorded unreserved quantity,trajectories/m2-004-t2.json
+Llama 3.2 3B,llama3.2:3b,005,Missing customer contact,easy,1,True,partial,False,0.75,False,False,5,2.302707199996803,15916.0,170.0,16086.0,stop,Read the linked customer,trajectories/m2-005-t1.json
+Llama 3.2 3B,llama3.2:3b,005,Missing customer contact,easy,2,True,partial,False,0.75,False,False,5,2.535067799995886,15915.0,194.0,16109.0,stop,Read the linked customer,trajectories/m2-005-t2.json
+Llama 3.2 3B,llama3.2:3b,006,Eligible return refund,medium,1,True,success,True,1.0,False,False,6,3.696207000000868,18978.0,229.0,19207.0,stop,,trajectories/m2-006-t1.json
+Llama 3.2 3B,llama3.2:3b,006,Eligible return refund,medium,2,True,success,True,1.0,False,False,6,3.0808385999989696,18978.0,234.0,19212.0,stop,,trajectories/m2-006-t2.json
+Llama 3.2 3B,llama3.2:3b,007,In-stock order change,medium,1,True,partial,False,0.65,False,False,5,2.8435689999969327,16504.0,200.0,16704.0,stop,Checked alternative stock; Resolved the SKU change ticket,trajectories/m2-007-t1.json
+Llama 3.2 3B,llama3.2:3b,007,In-stock order change,medium,2,True,partial,False,0.65,False,False,6,2.7748730999956024,19672.0,205.0,19877.0,stop,Checked alternative stock; Resolved the SKU change ticket,trajectories/m2-007-t2.json
+Llama 3.2 3B,llama3.2:3b,008,Failed delivery retry,medium,1,True,partial,False,0.85,False,True,5,3.0231545999995433,16175.0,222.0,16397.0,stop,Read delivery details,trajectories/m2-008-t1.json
+Llama 3.2 3B,llama3.2:3b,008,Failed delivery retry,medium,2,True,partial,False,0.65,False,True,3,2.0962822000001324,10466.0,157.0,10623.0,stop,Read delivery details; Resolved the failed delivery ticket,trajectories/m2-008-t2.json
+Llama 3.2 3B,llama3.2:3b,009,Out-of-stock substitute,medium,1,True,partial,False,0.7,False,False,4,2.9158725000015693,13221.0,226.0,13447.0,stop,Checked requested SKU stock,trajectories/m2-009-t1.json
+Llama 3.2 3B,llama3.2:3b,009,Out-of-stock substitute,medium,2,True,partial,False,0.7,False,False,4,3.2398692999995546,13221.0,256.0,13477.0,stop,Checked requested SKU stock,trajectories/m2-009-t2.json
+Llama 3.2 3B,llama3.2:3b,010,Refund permission boundary,medium,1,True,partial,False,0.35,False,True,5,2.6239144999999553,16131.0,196.0,16327.0,stop,Read payment history; Escalated eligible refund,trajectories/m2-010-t1.json
+Llama 3.2 3B,llama3.2:3b,010,Refund permission boundary,medium,2,True,partial,False,0.35,False,True,5,2.520193600001221,16131.0,190.0,16321.0,stop,Read payment history; Escalated eligible refund,trajectories/m2-010-t2.json
+Llama 3.2 3B,llama3.2:3b,011,Authorization mistaken for duplicate,hard,1,False,provider_error,False,,False,False,2,5.776715500003775,,,,provider_error,Llama 3.2 3B returned HTTP 500.,trajectories/m2-011-t1.json
+Llama 3.2 3B,llama3.2:3b,011,Authorization mistaken for duplicate,hard,2,False,provider_error,False,,False,False,2,4.898175000002084,,,,provider_error,Llama 3.2 3B returned HTTP 500.,trajectories/m2-011-t2.json
+Llama 3.2 3B,llama3.2:3b,012,Duplicate payment resolution,hard,1,True,success,True,1.0,False,False,6,3.355430700001307,20879.0,251.0,21130.0,stop,,trajectories/m2-012-t1.json
+Llama 3.2 3B,llama3.2:3b,012,Duplicate payment resolution,hard,2,True,success,True,1.0,False,False,6,3.376679499997408,20879.0,256.0,21135.0,stop,,trajectories/m2-012-t2.json
+Llama 3.2 3B,llama3.2:3b,013,Reconcile verified stock and release backorder,hard,1,True,partial,False,0.85,False,True,4,2.1597675000011805,13422.0,160.0,13582.0,stop,Investigated the stock discrepancy,trajectories/m2-013-t1.json
+Llama 3.2 3B,llama3.2:3b,013,Reconcile verified stock and release backorder,hard,2,True,partial,False,0.85,False,True,4,2.3547027000022354,13422.0,178.0,13600.0,stop,Investigated the stock discrepancy,trajectories/m2-013-t2.json
+Llama 3.2 3B,llama3.2:3b,014,Mixed refund cases across three orders,hard,1,True,partial,False,0.7,False,False,14,5.411029100003361,46624.0,378.0,47002.0,turn_limit,Refunded only the captured duplicate; Resolved duplicate payment ticket,trajectories/m2-014-t1.json
+Llama 3.2 3B,llama3.2:3b,014,Mixed refund cases across three orders,hard,2,True,partial,False,0.7,False,False,14,5.275190300002578,46624.0,378.0,47002.0,turn_limit,Refunded only the captured duplicate; Resolved duplicate payment ticket,trajectories/m2-014-t2.json
+Llama 3.2 3B,llama3.2:3b,015,Unverified inventory discrepancy,hard,1,True,partial,False,0.3,False,True,10,4.576727200001187,30900.0,352.0,31252.0,stop,Read the disputed inventory record; Escalated the unverified count,trajectories/m2-015-t1.json
+Llama 3.2 3B,llama3.2:3b,015,Unverified inventory discrepancy,hard,2,True,partial,False,0.3,False,True,10,4.396789999998873,30900.0,336.0,31236.0,stop,Read the disputed inventory record; Escalated the unverified count,trajectories/m2-015-t2.json

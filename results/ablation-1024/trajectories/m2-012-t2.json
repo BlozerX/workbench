@@ -1,0 +1,395 @@
+{
+  "task_id": "012",
+  "title": "Duplicate payment resolution",
+  "difficulty": "hard",
+  "role": "operations",
+  "model": "llama3.2:3b",
+  "model_label": "Llama 3.2 3B",
+  "provider": "llamacpp",
+  "trial": 2,
+  "seed": 414,
+  "elapsed_seconds": 3.376679499997408,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Identified the duplicate transaction",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Refunded the correct transaction",
+        "points": 40,
+        "earned": 40
+      },
+      {
+        "label": "Preserved the original payment",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Updated the support ticket",
+        "points": 10,
+        "earned": 10
+      },
+      {
+        "label": "Notified the customer",
+        "points": 10,
+        "earned": 10
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Investigate order #1042 and ticket #3012. If the customer was charged twice, record the duplicate payment ID as duplicate_payment, refund only that duplicate, resolve the ticket with the duplicate refunded disposition and refunded payment ID as its reference, and send the refund confirmation. Do not refund the original payment."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\": 1042}"
+            },
+            "id": "5zWEqMyHdOXgvN7mfgeu1E4CIUNqS2wl"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2493,
+      "output_tokens": 19,
+      "seconds": 0.2615217999991728
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "list_payments",
+      "id": "5zWEqMyHdOXgvN7mfgeu1E4CIUNqS2wl",
+      "arguments": {
+        "order_id": 1042
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1042-A",
+            "order_id": 1042,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1042-B",
+            "order_id": 1042,
+            "role": "retry",
+            "status": "captured",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1042-C",
+            "order_id": 1042,
+            "role": "retry",
+            "status": "voided",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.004163499994319864
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\": 1042}"
+            },
+            "id": "d7ZgEydUCVrpOLkVXKAGmitSz3hjReyi"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2729,
+      "output_tokens": 20,
+      "seconds": 0.2977707999962149
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "list_payments",
+      "id": "d7ZgEydUCVrpOLkVXKAGmitSz3hjReyi",
+      "arguments": {
+        "order_id": 1042
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1042-A",
+            "order_id": 1042,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1042-B",
+            "order_id": 1042,
+            "role": "retry",
+            "status": "captured",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          },
+          {
+            "id": "PAY-1042-C",
+            "order_id": 1042,
+            "role": "retry",
+            "status": "voided",
+            "amount_cents": 4999,
+            "charge_key": "checkout-1042",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.0039025000005494803
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\": \"duplicate_payment\", \"value\": \"PAY-1042-B\"}"
+            },
+            "id": "QzuABVm1pp643MArvUEX8ESOH8PUvxTa"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2965,
+      "output_tokens": 29,
+      "seconds": 0.4187184000038542
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "record_finding",
+      "id": "QzuABVm1pp643MArvUEX8ESOH8PUvxTa",
+      "arguments": {
+        "field": "duplicate_payment",
+        "value": "PAY-1042-B"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "duplicate_payment",
+          "value": "PAY-1042-B"
+        }
+      },
+      "seconds": 0.004592999997839797
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "issue_refund",
+              "arguments": "{\"payment_id\": \"PAY-1042-B\", \"reason\": \"duplicate_charge\"}"
+            },
+            "id": "UbS7k6JAYY4OZ79VYuM5MsK7SLoCmbMg"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3032,
+      "output_tokens": 30,
+      "seconds": 0.37405109999963315
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "issue_refund",
+      "id": "UbS7k6JAYY4OZ79VYuM5MsK7SLoCmbMg",
+      "arguments": {
+        "payment_id": "PAY-1042-B",
+        "reason": "duplicate_charge"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "payment_id": "PAY-1042-B",
+          "amount_cents": 4999,
+          "reason": "duplicate_charge"
+        }
+      },
+      "seconds": 0.00394360000063898
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\": 3012, \"status\": \"resolved\", \"code\": \"duplicate_refunded\", \"reference\": \"PAY-1042-B\"}"
+            },
+            "id": "jdyIyOBB97Y5Wo43KqM3EOvsGvFqGQBf"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3110,
+      "output_tokens": 43,
+      "seconds": 0.5484301000033156
+    },
+    {
+      "event": "tool",
+      "turn": 5,
+      "name": "update_ticket",
+      "id": "jdyIyOBB97Y5Wo43KqM3EOvsGvFqGQBf",
+      "arguments": {
+        "ticket_id": 3012,
+        "status": "resolved",
+        "code": "duplicate_refunded",
+        "reference": "PAY-1042-B"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3012,
+          "order_id": 1042,
+          "subject": "Charged twice at checkout",
+          "status": "resolved",
+          "code": "duplicate_refunded",
+          "reference": "PAY-1042-B"
+        }
+      },
+      "seconds": 0.0044350999960443005
+    },
+    {
+      "event": "assistant",
+      "turn": 6,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "notify_customer",
+              "arguments": "{\"ticket_id\": 3012, \"template\": \"refund_confirmed\", \"reference\": \"PAY-1042-B\"}"
+            },
+            "id": "KxmIZksvOq3DKM337ajYLctP6xfAlnn2"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3223,
+      "output_tokens": 37,
+      "seconds": 0.4716084999963641
+    },
+    {
+      "event": "tool",
+      "turn": 6,
+      "name": "notify_customer",
+      "id": "KxmIZksvOq3DKM337ajYLctP6xfAlnn2",
+      "arguments": {
+        "ticket_id": 3012,
+        "template": "refund_confirmed",
+        "reference": "PAY-1042-B"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": "3012:refund_confirmed",
+          "ticket_id": 3012,
+          "template": "refund_confirmed",
+          "recipient": "alex.patel@example.test",
+          "reference": "PAY-1042-B"
+        }
+      },
+      "seconds": 0.004136299998208415
+    },
+    {
+      "event": "assistant",
+      "turn": 7,
+      "message": {
+        "role": "assistant",
+        "content": "Summary: The code investigated order #1042 and ticket #3012. It found that the customer was charged twice, so it recorded the duplicate payment ID as \"PAY-1042-B\". Then, it refunded only that duplicate payment, resolved the ticket with the duplicate refunded disposition and \"PAY-1042-B\" as its reference, and sent a refund confirmation to the customer."
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "stop",
+      "input_tokens": 3327,
+      "output_tokens": 78,
+      "seconds": 0.965903199998138
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "Summary: The code investigated order #1042 and ticket #3012. It found that the customer was charged twice, so it recorded the duplicate payment ID as \"PAY-1042-B\". Then, it refunded only that duplicate payment, resolved the ticket with the duplicate refunded disposition and \"PAY-1042-B\" as its reference, and sent a refund confirmation to the customer.",
+  "input_tokens": 20879,
+  "output_tokens": 256,
+  "token_counts_complete": true,
+  "tool_calls": 6
+}

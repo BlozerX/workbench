@@ -1,7 +1,10 @@
 # WorkBench results
 
-The [reference comparison](reference/report.md) contains 60 recorded trials, with two trials per model and task. The [run metadata](reference/metadata.json) identifies the capture revision, model weights, and settings.
+| Experiment | Condition | Report |
+| --- | --- | --- |
+| Original reference | SQLite, 15 tasks, 256 output tokens | [Baseline](reference/report.md) |
+| Controlled rerun | Same SQLite tasks, 1,024 output tokens | [Rerun](ablation-1024/report.md) |
+| Paired ablation | Aligned model, task, and trial identities | [Comparison](ablation.md) |
+| WorkBench v2 | PostgreSQL, 20 tasks plus two matched clean controls, 1,024 output tokens | [v2 report](v2-reference/report.md) |
 
-Each benchmark run creates its own directory. It contains run metadata, one JSON trajectory per trial, trial and aggregate CSVs, a Markdown report, and a success-rate chart. Use `python -m experiments.runner report <run-directory>` to regenerate the report or `python -m experiments.runner verify <run-directory>` to replay the recorded tool calls offline and verify their scores.
-
-Use the metadata to identify the exact model digests or model names, fixture and tool schema hashes, sampling settings, and planned trial count. A scored trial can have a zero reward. Provider errors are logged and all available state is graded, but these trials are omitted from model performance aggregates.
+Each run contains metadata, one JSON trajectory per trial, trial and aggregate CSVs, and a success-by-difficulty chart. The first two runs use the legacy SQLite engine from the `v1.0` checkout. The v2 run can be checked offline with `python -m experiments.runner verify results/v2-reference`.

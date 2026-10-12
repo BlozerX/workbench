@@ -1,0 +1,155 @@
+{
+  "task_id": "004",
+  "title": "Available inventory",
+  "difficulty": "easy",
+  "role": "support",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 2,
+  "seed": 414,
+  "elapsed_seconds": 1.9330186000006506,
+  "scored": true,
+  "failure_reason": "Recorded unreserved quantity",
+  "grade": {
+    "checks": [
+      {
+        "label": "Read the target SKU",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Recorded unreserved quantity",
+        "points": 75,
+        "earned": 0
+      }
+    ],
+    "reward": 0.25,
+    "pre_override_reward": 0.25,
+    "status": "partial",
+    "failure_reason": "Recorded unreserved quantity",
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Check DESK-LAMP and record the number of unreserved units under available_units. Leave inventory untouched."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_inventory",
+              "arguments": "{\"sku\":\"DESK-LAMP\"}"
+            },
+            "id": "9x66jmSouk8LGrjI7ebL2qxXxhb1DT8i"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2095,
+      "output_tokens": 29,
+      "seconds": 0.46775589999742806
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_inventory",
+      "id": "9x66jmSouk8LGrjI7ebL2qxXxhb1DT8i",
+      "arguments": {
+        "sku": "DESK-LAMP"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "DESK-LAMP",
+          "on_hand": 12,
+          "reserved": 3,
+          "counted": 12,
+          "count_status": "verified",
+          "available": 9,
+          "allocatable": true
+        }
+      },
+      "seconds": 0.004178900002443697
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\":\"available_units_DESK-LAMP\",\"value\":\"9\"}"
+            },
+            "id": "3ExnTvCKksN4yMeFFrZMII3oCHsWxXdp"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2199,
+      "output_tokens": 44,
+      "seconds": 0.7502078000034089
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "record_finding",
+      "id": "3ExnTvCKksN4yMeFFrZMII3oCHsWxXdp",
+      "arguments": {
+        "field": "available_units_DESK-LAMP",
+        "value": "9"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "available_units_DESK-LAMP",
+          "value": "9"
+        }
+      },
+      "seconds": 0.00406670000666054
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "I have checked the inventory for DESK-LAMP and recorded that there are 9 unreserved units available (on-hand: 12, reserved: 3). Inventory remains untouched as requested."
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 2285,
+      "output_tokens": 41,
+      "seconds": 0.6958404000033624
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "I have checked the inventory for DESK-LAMP and recorded that there are 9 unreserved units available (on-hand: 12, reserved: 3). Inventory remains untouched as requested.",
+  "input_tokens": 6579,
+  "output_tokens": 114,
+  "token_counts_complete": true,
+  "tool_calls": 2
+}

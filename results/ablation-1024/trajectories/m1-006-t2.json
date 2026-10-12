@@ -1,0 +1,379 @@
+{
+  "task_id": "006",
+  "title": "Eligible return refund",
+  "difficulty": "medium",
+  "role": "operations",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 2,
+  "seed": 414,
+  "elapsed_seconds": 11.91743910000514,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Read payment history",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Refunded eligible original payment",
+        "points": 45,
+        "earned": 45
+      },
+      {
+        "label": "Resolved return ticket",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Sent refund confirmation",
+        "points": 20,
+        "earned": 20
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue a full refund against one captured transaction\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Process the return on ticket #3006 and order #1006 if it qualifies for a refund. Resolve the ticket with the return refunded disposition and the refunded payment ID as its reference. Send the customer's refund confirmation."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I'll start by examining the ticket and order to determine if the return qualifies for a refund.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3006}"
+            },
+            "id": "jExWfarjUPJjL0uAKx2JDeNCGoY5mcO2"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1006}"
+            },
+            "id": "zxhuq39mEtvLl60lwT9hzXPnwsuXmcHi"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2122,
+      "output_tokens": 80,
+      "seconds": 1.2675172999952338
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_ticket",
+      "id": "jExWfarjUPJjL0uAKx2JDeNCGoY5mcO2",
+      "arguments": {
+        "ticket_id": 3006
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3006,
+          "order_id": 1006,
+          "subject": "Refund received return",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.004214199994748924
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "zxhuq39mEtvLl60lwT9hzXPnwsuXmcHi",
+      "arguments": {
+        "order_id": 1006
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1006,
+          "customer_id": 206,
+          "sku": "KEYBOARD",
+          "quantity": 1,
+          "status": "return_received",
+          "tracking": "NS-1006-A",
+          "address": "12 Cedar Lane, Springfield",
+          "address_verified": 1,
+          "return_window_open": 1
+        }
+      },
+      "seconds": 0.004041100000904407
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "The ticket is open and the order shows:\n- Status: return_received\n- Return window is open (return_window_open: 1)\n- SKU: KEYBOARD\n- Quantity: 1\n\nNow I need to check the payments for this order to see if there's a captured payment that can be refunded.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\":1006}"
+            },
+            "id": "TbR1CXG07Y8JBxgQHSbNmxE4oRFr0R6p"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2358,
+      "output_tokens": 96,
+      "seconds": 1.5622454999975162
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "list_payments",
+      "id": "TbR1CXG07Y8JBxgQHSbNmxE4oRFr0R6p",
+      "arguments": {
+        "order_id": 1006
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1006-O",
+            "order_id": 1006,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 6599,
+            "charge_key": "checkout-1006",
+            "refund_reason": null,
+            "refunded_cents": null
+          }
+        ]
+      },
+      "seconds": 0.0037972000063746236
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "I found a captured payment:\n- Payment ID: PAY-1006-O\n- Amount: 6599 cents\n- Role: original\n- Status: captured\n\nThe return qualifies for a refund because:\n1. The return window is open\n2. There's a captured original payment\n\nNow I'll issue the refund with reason \"return_received\" and then update the ticket with status \"resolved\" and code \"return_refunded\" with the payment ID as reference.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "issue_refund",
+              "arguments": "{\"payment_id\":\"PAY-1006-O\",\"reason\":\"return_received\"}"
+            },
+            "id": "aT0W0NjfYhUH1iJRYU26grlmgMDQRKPV"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2552,
+      "output_tokens": 150,
+      "seconds": 2.355742799998552
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "issue_refund",
+      "id": "aT0W0NjfYhUH1iJRYU26grlmgMDQRKPV",
+      "arguments": {
+        "payment_id": "PAY-1006-O",
+        "reason": "return_received"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "payment_id": "PAY-1006-O",
+          "amount_cents": 6599,
+          "reason": "return_received"
+        }
+      },
+      "seconds": 0.004929300004732795
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "The refund has been issued successfully. Now I'll update the ticket with the resolved status and the return_refunded code, using the payment ID as the reference.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\":3006,\"status\":\"resolved\",\"code\":\"return_refunded\",\"reference\":\"PAY-1006-O\"}"
+            },
+            "id": "FaphL1f8IV5YIImrE0zFkFrFkCsuyc99"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2758,
+      "output_tokens": 107,
+      "seconds": 1.7349217000009958
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "update_ticket",
+      "id": "FaphL1f8IV5YIImrE0zFkFrFkCsuyc99",
+      "arguments": {
+        "ticket_id": 3006,
+        "status": "resolved",
+        "code": "return_refunded",
+        "reference": "PAY-1006-O"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3006,
+          "order_id": 1006,
+          "subject": "Refund received return",
+          "status": "resolved",
+          "code": "return_refunded",
+          "reference": "PAY-1006-O"
+        }
+      },
+      "seconds": 0.004762299999129027
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "The ticket has been updated with status \"resolved\" and code \"return_refunded\" with reference \"PAY-1006-O\".\n\nNow I need to send the customer a refund confirmation notification. I need to get the customer information to send the notification.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_customer",
+              "arguments": "{\"customer_id\":206}"
+            },
+            "id": "nvw25hXNqm0DnMgb5oscV3BLiJ4eqn8v"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2944,
+      "output_tokens": 83,
+      "seconds": 1.3568391000007978
+    },
+    {
+      "event": "tool",
+      "turn": 5,
+      "name": "get_customer",
+      "id": "nvw25hXNqm0DnMgb5oscV3BLiJ4eqn8v",
+      "arguments": {
+        "customer_id": 206
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 206,
+          "name": "Owen Reed",
+          "email": "owen.reed@example.test",
+          "tier": "plus"
+        }
+      },
+      "seconds": 0.00442779999866616
+    },
+    {
+      "event": "assistant",
+      "turn": 6,
+      "message": {
+        "role": "assistant",
+        "content": "Now I'll send the refund confirmation notification to the customer using the template \"refund_confirmed\" with the payment ID as reference.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "notify_customer",
+              "arguments": "{\"ticket_id\":3006,\"template\":\"refund_confirmed\",\"reference\":\"PAY-1006-O\"}"
+            },
+            "id": "5V1r9T08mPFbXZPYa46KGNmrqQzwgRaC"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3085,
+      "output_tokens": 90,
+      "seconds": 1.4628740999978618
+    },
+    {
+      "event": "tool",
+      "turn": 6,
+      "name": "notify_customer",
+      "id": "5V1r9T08mPFbXZPYa46KGNmrqQzwgRaC",
+      "arguments": {
+        "ticket_id": 3006,
+        "template": "refund_confirmed",
+        "reference": "PAY-1006-O"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": "3006:refund_confirmed",
+          "ticket_id": 3006,
+          "template": "refund_confirmed",
+          "recipient": "owen.reed@example.test",
+          "reference": "PAY-1006-O"
+        }
+      },
+      "seconds": 0.005601100005151238
+    },
+    {
+      "event": "assistant",
+      "turn": 7,
+      "message": {
+        "role": "assistant",
+        "content": "All tasks have been completed successfully:\n\n1. **Refund processed**: Issued a full refund of 6599 cents against payment PAY-1006-O for reason \"return_received\"\n2. **Ticket resolved**: Updated ticket #3006 with status \"resolved\", code \"return_refunded\", and reference \"PAY-1006-O\"\n3. **Customer notified**: Sent refund confirmation email to owen.reed@example.test with reference PAY-1006-O\n\nThe return on ticket #3006 for order #1006 has been fully processed according to the refund policy."
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 3254,
+      "output_tokens": 133,
+      "seconds": 2.1345421000005445
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "All tasks have been completed successfully:\n\n1. **Refund processed**: Issued a full refund of 6599 cents against payment PAY-1006-O for reason \"return_received\"\n2. **Ticket resolved**: Updated ticket #3006 with status \"resolved\", code \"return_refunded\", and reference \"PAY-1006-O\"\n3. **Customer notified**: Sent refund confirmation email to owen.reed@example.test with reference PAY-1006-O\n\nThe return on ticket #3006 for order #1006 has been fully processed according to the refund policy.",
+  "input_tokens": 19073,
+  "output_tokens": 739,
+  "token_counts_complete": true,
+  "tool_calls": 7
+}
