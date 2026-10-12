@@ -14,6 +14,7 @@ COPY agents agents
 COPY environment environment
 COPY experiments experiments
 COPY graders graders
+COPY migrations migrations
 COPY tasks tasks
 COPY tests tests
 

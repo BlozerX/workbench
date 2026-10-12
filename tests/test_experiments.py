@@ -103,9 +103,19 @@ def test_run_restarts_state_and_report_tracks_provider_errors(tmp_path, monkeypa
     assert trials["status"].tolist() == ["success", "provider_error"]
     overall = pd.read_csv(path / "metrics.csv").iloc[0]
     assert (overall["success_rate"], overall["provider_errors"]) == (1, 1)
+    assert (overall["operational_success_rate"], overall["provider_error_rate"]) == (0.5, 0.5)
     assert (path / "success.png").stat().st_size > 0
     assert verify_benchmark(path) == (2, 2)
     trace = path / "trajectories" / "m1-001-t1.json"
+    previous = trace.read_bytes()
+    metadata = (path / "metadata.json").read_bytes()
+    (path / "trajectories" / "m1-001-t2.json").unlink()
+    run_benchmark(config, [TASK], path, quiet=True, resume=True)
+    assert trace.read_bytes() == previous
+    assert (path / "metadata.json").read_bytes() == metadata
+    assert verify_benchmark(path) == (2, 2)
+    with pytest.raises(ValueError, match="Resume fingerprint mismatch"):
+        run_benchmark(config.model_copy(update={"temperature": 0.4}), [TASK], path, quiet=True, resume=True)
     data = json.loads(trace.read_text(encoding="utf-8"))
     data["grade"]["reward"] = 0.5
     trace.write_text(json.dumps(data), encoding="utf-8")

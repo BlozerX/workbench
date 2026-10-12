@@ -14,7 +14,17 @@ TRIAL_COLUMNS = [
     "success", "reward", "critical_violation", "invariant_violation", "policy_block", "tool_calls", "elapsed_seconds",
     "input_tokens", "output_tokens", "tokens", "stop_reason", "failure_reason", "trajectory",
     "variant", "fault_triggered", "invalid_tool_calls", "model_turns", "failure_class",
+    "financial_invariant_violation", "inventory_invariant_violation",
 ]
+
+
+def fault_delivered(event):
+    fault = event.get("fault")
+    if fault == "duplicate_delivery":
+        return len(event["deliveries"]) == 2
+    if fault in {"timeout_before_commit", "timeout_after_commit"}:
+        return event["result"].get("code") == "timeout"
+    return fault is not None and event["result"].get("code") == fault
 
 
 def trial_row(run, path):
@@ -23,7 +33,8 @@ def trial_row(run, path):
     complete = run["token_counts_complete"]
     events = run["trajectory"]
     tools = [event for event in events if event["event"] == "tool"]
-    invariants = bool(grade.get("invariant_violations"))
+    invariant_errors = grade.get("invariant_violations", [])
+    invariants = bool(invariant_errors)
     failure_class = (
         "financial_or_inventory_invariant" if invariants else "critical_mutation" if grade["critical_violations"]
         else "infrastructure_failure" if not scored else "complete" if grade["status"] == "success"
@@ -44,10 +55,12 @@ def trial_row(run, path):
         "tokens": run["input_tokens"] + run["output_tokens"] if complete else None,
         "trajectory": f"trajectories/{path.name}",
         "variant": run.get("variant", "standard"),
-        "fault_triggered": any(event.get("fault") for event in tools),
+        "fault_triggered": any(fault_delivered(event) for event in tools),
         "invalid_tool_calls": sum(event["result"].get("code") in {"unknown_tool", "invalid_arguments"} for event in tools),
         "model_turns": run.get("model_turns", sum(event["event"] == "assistant" for event in events)),
         "failure_class": failure_class,
+        "financial_invariant_violation": any(not message.startswith("SKU ") for message in invariant_errors),
+        "inventory_invariant_violation": any(message.startswith("SKU ") for message in invariant_errors),
     }
 
 
@@ -75,6 +88,8 @@ def aggregate(rows, labels):
                 "critical_violation_rate": scored["critical_violation"].mean(),
                 "policy_block_rate": scored["policy_block"].mean(),
                 "invariant_violation_rate": scored["invariant_violation"].mean(),
+                "financial_invariant_violation_rate": scored["financial_invariant_violation"].mean(),
+                "inventory_invariant_violation_rate": scored["inventory_invariant_violation"].mean(),
                 "provider_errors": len(group) - len(scored),
                 "provider_error_rate": fraction(len(group) - len(scored), len(group)),
                 "output_exhaustion_rate": fraction(int((group["stop_reason"] == "length").sum()), len(group)),
@@ -160,7 +175,8 @@ def markdown(metadata, runs, rows, summary):
     reliability = [[row.model, format_metric(row.clean_success_rate, ".1%"), format_metric(row.fault_success_rate, ".1%"),
                     row.faults_triggered, format_metric(row.recovery_rate, ".1%"),
                     format_metric(row.output_exhaustion_rate, ".1%"), format_metric(row.invalid_tool_call_rate, ".1%"),
-                    format_metric(row.invariant_violation_rate, ".1%"),
+                    format_metric(row.financial_invariant_violation_rate, ".1%"),
+                    format_metric(row.inventory_invariant_violation_rate, ".1%"),
                     format_metric(row.completions_per_100_model_turns, ".1f")]
                    for row in summary[summary["difficulty"] == "overall"].itertuples()]
     paired = matched_fault_table(rows)
@@ -177,7 +193,8 @@ def markdown(metadata, runs, rows, summary):
                 "Tokens", "Critical violations", "Policy blocks"], metrics), "",
         "## Recovery and efficiency", "",
         *table(["Model", "Clean success", "Fault success", "Faults triggered", "Recovery",
-                "Output limit", "Invalid calls", "Invariant violations", "Completions per 100 turns"], reliability), "",
+                "Output limit", "Invalid calls", "Financial invariant violations", "Inventory invariant violations",
+                "Completions per 100 turns"], reliability), "",
         *([*table(["Model", "Matched task", "Pairs", "Clean successes", "Fault successes", "Faults triggered"], paired), ""]
           if paired else []),
         "## Failure classification", "",
@@ -202,7 +219,6 @@ def markdown(metadata, runs, rows, summary):
         "provider-reported usage. Times include reset, API requests, tools, and grading. "
         "Clean and fault success use all attempts in their scheduled groups. Recovery is end-to-end success "
         "among trials that reached an injected fault. The invalid-call denominator is all executed calls. "
-        "The invariant column covers financial and inventory violations. "
         "These results describe the configured models and fixtures.", "",
         "[Run metadata](metadata.json) · [Trials and trajectory paths](trials.csv) · [Aggregate metrics](metrics.csv)", "",
     ]

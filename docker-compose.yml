@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: workbench
+      POSTGRES_USER: workbench
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-workbench}
+    ports:
+      - "127.0.0.1:${WORKBENCH_DB_PORT:-5432}:5432"
+    volumes:
+      - workbench_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workbench -d workbench"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    profiles: ["api"]
+    build: .
+    entrypoint: ["python", "-m", "environment.api"]
+    command: ["--host", "0.0.0.0", "--task", "012"]
+    environment:
+      WORKBENCH_DATABASE_URL: postgresql://workbench:${POSTGRES_PASSWORD:-workbench}@postgres:5432/workbench
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WORKBENCH_API_PORT:-8000}:8000"
+
+volumes:
+  workbench_postgres:

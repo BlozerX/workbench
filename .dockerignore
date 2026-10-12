@@ -4,6 +4,7 @@
 .env
 results
 WorkBench.zip
+WorkBench-v2.zip
 **/__pycache__
 .pytest_cache
 *.sqlite*
