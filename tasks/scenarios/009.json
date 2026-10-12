@@ -11,5 +11,8 @@
     {"label": "Checked requested SKU stock", "points": 30, "observed": {"tool": "get_inventory", "args": {"sku": "MUG-RED"}}},
     {"label": "Preserved the original order", "points": 20, "preserve": {"table": "orders", "key": 1009}},
     {"label": "Set ticket pending inventory", "points": 50, "state": {"table": "tickets", "key": 3009, "fields": {"status": "pending_inventory", "code": "stock_unavailable", "reference": "MUG-RED"}}}
+  ],
+  "allowed_effects": [
+    {"table": "tickets", "key": 3009, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

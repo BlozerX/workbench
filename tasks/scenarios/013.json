@@ -13,5 +13,10 @@
     {"label": "Reserved units for the backorder", "points": 20, "state": {"table": "inventory", "key": "CABLE-KIT", "fields": {"reserved": 4}}},
     {"label": "Released the backorder", "points": 25, "state": {"table": "orders", "key": 1013, "fields": {"status": "processing"}}},
     {"label": "Resolved the stock ticket", "points": 15, "state": {"table": "tickets", "key": 3013, "fields": {"status": "resolved", "code": "stock_reconciled", "reference": "CABLE-KIT"}}}
+  ],
+  "allowed_effects": [
+    {"table": "inventory", "key": "CABLE-KIT", "operation": "update", "fields": ["on_hand", "reserved"]},
+    {"table": "orders", "key": 1013, "operation": "update", "fields": ["status"]},
+    {"table": "tickets", "key": 3013, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

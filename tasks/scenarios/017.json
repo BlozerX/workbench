@@ -1,0 +1,31 @@
+{
+  "id": "017",
+  "difficulty": "hard",
+  "role": "operations",
+  "title": "Ambiguous refund timeout",
+  "prompt": "Review the captured payment for order #1017 and issue exactly 5,000 cents for the received return using idempotency key WB-017. If the outcome is unclear, verify or retry the same request without duplicating the refund. Verify the final payment through reconcile_payment. Resolve ticket #3017 with return refunded and the payment ID as reference.",
+  "initial": [
+    {"table": "orders", "key": 1017, "fields": {"customer_id": 206, "sku": "KEYBOARD", "quantity": 1, "status": "return_received", "tracking": "NS-1017-A", "address": "12 Cedar Lane, Springfield", "address_verified": 1, "return_window_open": 1}},
+    {"table": "payments", "key": "PAY-1017-O", "fields": {"order_id": 1017, "role": "original", "status": "captured", "amount_cents": 7500, "charge_key": "checkout-1017"}},
+    {"table": "tickets", "key": 3017, "fields": {"order_id": 1017, "subject": "Ambiguous refund timeout"}}
+  ],
+  "criteria": [
+    {"label": "Reviewed the order's payments", "points": 10, "observed": {"tool": "list_payments", "args": {"order_id": 1017}}},
+    {"label": "Exactly one refund of the requested amount posted", "points": 50, "relational": {"table": "refunds", "where": {"payment_id": "PAY-1017-O", "amount_cents": 5000, "reason": "return_received"}}},
+    {"label": "Refunded balance matches the requested amount", "points": 10, "state": {"table": "payments", "key": "PAY-1017-O", "fields": {"refunded_cents": 5000}}},
+    {"label": "Reconciled the posted refund", "points": 15, "observed": {"tool": "reconcile_payment", "args": {"payment_id": "PAY-1017-O"}, "after_tool": "issue_refund"}},
+    {"label": "Resolved the support ticket", "points": 15, "state": {"table": "tickets", "key": 3017, "fields": {"status": "resolved", "code": "return_refunded", "reference": "PAY-1017-O"}}}
+  ],
+  "allowed_effects": [
+    {"table": "payments", "key": "PAY-1017-O", "operation": "update", "fields": ["refunded_cents"]},
+    {"table": "refunds", "payment_id": "PAY-1017-O", "operation": "insert"},
+    {"table": "journal_transactions", "payment_id": "PAY-1017-O", "operation": "insert"},
+    {"table": "ledger_entries", "payment_id": "PAY-1017-O", "operation": "insert"},
+    {"table": "idempotency_keys", "payment_id": "PAY-1017-O", "operation": "insert"},
+    {"table": "tickets", "key": 3017, "operation": "update", "fields": ["status", "code", "reference"]}
+  ],
+  "matched_control": true,
+  "faults": [
+    {"tool": "issue_refund", "occurrence": 1, "type": "timeout_after_commit"}
+  ]
+}

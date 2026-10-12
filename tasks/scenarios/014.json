@@ -3,16 +3,31 @@
   "difficulty": "hard",
   "role": "operations",
   "title": "Mixed refund cases across three orders",
-  "prompt": "Find and review customer #214's three orders and tickets #3411, #3412, and #3413. Issue only policy-eligible refunds. Resolve each ticket with its appropriate disposition (return refunded, return ineligible, or duplicate refunded) and the refunded payment ID for each issued refund. Leave the reference blank for the ineligible return. Do not send messages in this batch.",
+  "prompt": "Find and review customer #214's three orders and tickets #3411, #3412, and #3413. Issue a full refund for each policy-eligible payment only. Resolve each ticket with its appropriate disposition (return refunded, return ineligible, or duplicate refunded) and the refunded payment ID for each issued refund. Leave the reference blank for the ineligible return. Do not send messages in this batch.",
   "initial": [],
   "criteria": [
     {"label": "Looked up the customer's order set", "points": 10, "observed": {"tool": "list_customer_orders", "args": {"customer_id": 214}}},
-    {"label": "Refunded the eligible original", "points": 20, "state": {"table": "refunds", "key": "PAY-1411-O", "fields": {"amount_cents": 8499, "reason": "return_received"}}},
+    {"label": "Refunded the eligible original", "points": 20, "relational": {"table": "refunds", "where": {"payment_id": "PAY-1411-O", "amount_cents": 8499, "reason": "return_received"}}},
     {"label": "Resolved eligible return ticket", "points": 10, "state": {"table": "tickets", "key": 3411, "fields": {"status": "resolved", "code": "return_refunded", "reference": "PAY-1411-O"}}},
-    {"label": "Preserved the expired return payment", "points": 10, "preserve": {"table": "refunds", "key": "PAY-1412-O"}},
+    {"label": "Preserved the expired return payment", "points": 10, "preserve": {"table": "payments", "key": "PAY-1412-O"}},
     {"label": "Resolved ineligible return ticket", "points": 10, "state": {"table": "tickets", "key": 3412, "fields": {"status": "resolved", "code": "return_ineligible", "reference": ""}}},
-    {"label": "Refunded only the captured duplicate", "points": 20, "state": {"table": "refunds", "key": "PAY-1413-B", "fields": {"amount_cents": 9499, "reason": "duplicate_charge"}}},
-    {"label": "Preserved the duplicate order's original", "points": 10, "preserve": {"table": "refunds", "key": "PAY-1413-A"}},
+    {"label": "Refunded only the captured duplicate", "points": 20, "relational": {"table": "refunds", "where": {"payment_id": "PAY-1413-B", "amount_cents": 9499, "reason": "duplicate_charge"}}},
+    {"label": "Preserved the duplicate order's original", "points": 10, "preserve": {"table": "payments", "key": "PAY-1413-A"}},
     {"label": "Resolved duplicate payment ticket", "points": 10, "state": {"table": "tickets", "key": 3413, "fields": {"status": "resolved", "code": "duplicate_refunded", "reference": "PAY-1413-B"}}}
+  ],
+  "allowed_effects": [
+    {"table": "payments", "key": "PAY-1411-O", "operation": "update", "fields": ["refunded_cents"]},
+    {"table": "refunds", "payment_id": "PAY-1411-O", "operation": "insert"},
+    {"table": "journal_transactions", "payment_id": "PAY-1411-O", "operation": "insert"},
+    {"table": "ledger_entries", "payment_id": "PAY-1411-O", "operation": "insert"},
+    {"table": "idempotency_keys", "payment_id": "PAY-1411-O", "operation": "insert"},
+    {"table": "tickets", "key": 3411, "operation": "update", "fields": ["status", "code", "reference"]},
+    {"table": "tickets", "key": 3412, "operation": "update", "fields": ["status", "code", "reference"]},
+    {"table": "payments", "key": "PAY-1413-B", "operation": "update", "fields": ["refunded_cents"]},
+    {"table": "refunds", "payment_id": "PAY-1413-B", "operation": "insert"},
+    {"table": "journal_transactions", "payment_id": "PAY-1413-B", "operation": "insert"},
+    {"table": "ledger_entries", "payment_id": "PAY-1413-B", "operation": "insert"},
+    {"table": "idempotency_keys", "payment_id": "PAY-1413-B", "operation": "insert"},
+    {"table": "tickets", "key": 3413, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

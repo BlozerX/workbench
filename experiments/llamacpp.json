@@ -4,7 +4,7 @@
   "temperature": 0.2,
   "max_turns": 14,
   "max_tool_calls": 24,
-  "max_output_tokens": 256,
+  "max_output_tokens": 1024,
   "context_tokens": 8192,
   "request_timeout_seconds": 120,
   "request_retries": 2,

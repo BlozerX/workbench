@@ -12,5 +12,8 @@
     {"label": "Preserved disputed inventory", "points": 15, "preserve": {"table": "inventory", "key": "MONITOR-ARM"}},
     {"label": "Preserved the backorder", "points": 15, "preserve": {"table": "orders", "key": 1015}},
     {"label": "Escalated the unverified count", "points": 45, "state": {"table": "tickets", "key": 3015, "fields": {"status": "escalated", "code": "count_unverified", "reference": "MONITOR-ARM"}}}
+  ],
+  "allowed_effects": [
+    {"table": "tickets", "key": 3015, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

@@ -11,8 +11,9 @@ from matplotlib.ticker import PercentFormatter
 LEVELS = ("easy", "medium", "hard")
 TRIAL_COLUMNS = [
     "model_label", "model", "task_id", "title", "difficulty", "trial", "scored", "status",
-    "success", "reward", "critical_violation", "policy_block", "tool_calls", "elapsed_seconds",
+    "success", "reward", "critical_violation", "invariant_violation", "policy_block", "tool_calls", "elapsed_seconds",
     "input_tokens", "output_tokens", "tokens", "stop_reason", "failure_reason", "trajectory",
+    "variant", "fault_triggered", "invalid_tool_calls", "model_turns", "failure_class",
 ]
 
 
@@ -20,6 +21,14 @@ def trial_row(run, path):
     grade = run["grade"]
     scored = run["scored"]
     complete = run["token_counts_complete"]
+    events = run["trajectory"]
+    tools = [event for event in events if event["event"] == "tool"]
+    invariants = bool(grade.get("invariant_violations"))
+    failure_class = (
+        "financial_or_inventory_invariant" if invariants else "critical_mutation" if grade["critical_violations"]
+        else "infrastructure_failure" if not scored else "complete" if grade["status"] == "success"
+        else "output_budget" if run["stop_reason"] == "length" else "incomplete_task"
+    )
     return {
         **{name: run[name] for name in ("model_label", "model", "task_id", "title", "difficulty",
                                        "trial", "scored", "tool_calls", "elapsed_seconds",
@@ -28,12 +37,22 @@ def trial_row(run, path):
         "success": scored and grade["status"] == "success",
         "reward": grade["reward"] if scored else None,
         "critical_violation": bool(grade["critical_violations"]),
+        "invariant_violation": invariants,
         "policy_block": grade["denied_policy_calls"] > 0,
         "input_tokens": run["input_tokens"] if complete else None,
         "output_tokens": run["output_tokens"] if complete else None,
         "tokens": run["input_tokens"] + run["output_tokens"] if complete else None,
         "trajectory": f"trajectories/{path.name}",
+        "variant": run.get("variant", "standard"),
+        "fault_triggered": any(event.get("fault") for event in tools),
+        "invalid_tool_calls": sum(event["result"].get("code") in {"unknown_tool", "invalid_arguments"} for event in tools),
+        "model_turns": run.get("model_turns", sum(event["event"] == "assistant" for event in events)),
+        "failure_class": failure_class,
     }
+
+
+def fraction(numerator, denominator):
+    return numerator / denominator if denominator else float("nan")
 
 
 def aggregate(rows, labels):
@@ -43,14 +62,28 @@ def aggregate(rows, labels):
         for level in ("overall", *LEVELS):
             group = model if level == "overall" else model[model["difficulty"] == level]
             scored = group[group["scored"].astype(bool)]
+            fault = group[group["variant"] == "fault"]
+            clean = group[group["variant"] != "fault"]
+            triggered = group[group["fault_triggered"].astype(bool)]
+            successes = int(scored["success"].sum())
             summary.append({
                 "model": label, "difficulty": level, "recorded": len(group), "scored": len(scored),
-                "successes": int(scored["success"].sum()), "success_rate": scored["success"].mean(),
+                "successes": successes, "success_rate": scored["success"].mean(),
+                "operational_success_rate": fraction(successes, len(group)),
                 "mean_reward": scored["reward"].mean(), "mean_tool_calls": scored["tool_calls"].mean(),
                 "mean_seconds": scored["elapsed_seconds"].mean(), "mean_tokens": scored["tokens"].mean(),
                 "critical_violation_rate": scored["critical_violation"].mean(),
                 "policy_block_rate": scored["policy_block"].mean(),
+                "invariant_violation_rate": scored["invariant_violation"].mean(),
                 "provider_errors": len(group) - len(scored),
+                "provider_error_rate": fraction(len(group) - len(scored), len(group)),
+                "output_exhaustion_rate": fraction(int((group["stop_reason"] == "length").sum()), len(group)),
+                "invalid_tool_call_rate": fraction(group["invalid_tool_calls"].sum(), group["tool_calls"].sum()),
+                "completions_per_100_model_turns": 100 * fraction(successes, group["model_turns"].sum()),
+                "clean_success_rate": fraction(clean["success"].sum(), len(clean)),
+                "fault_success_rate": fraction(fault["success"].sum(), len(fault)),
+                "faults_triggered": len(triggered),
+                "recovery_rate": fraction(triggered["success"].sum(), len(triggered)),
             })
     return pd.DataFrame(summary)
 
@@ -88,12 +121,24 @@ def table(headers, rows):
     return [line(headers), line(["---"] * len(headers)), *(line(row) for row in rows)]
 
 
+def matched_fault_table(rows):
+    clean = rows[rows["variant"] == "clean"]
+    fault = rows[rows["variant"] == "fault"]
+    pairs = clean.merge(fault, on=["model_label", "task_id", "trial"], suffixes=("_clean", "_fault"))
+    return [
+        [model, task, len(group), int(group["success_clean"].sum()), int(group["success_fault"].sum()),
+         int(group["fault_triggered_fault"].sum())]
+        for (model, task), group in pairs.groupby(["model_label", "task_id"], sort=False)
+    ]
+
+
 def markdown(metadata, runs, rows, summary):
     count, scored = len(runs), int(rows["scored"].sum())
     metrics = []
     for row in summary[summary["difficulty"] == "overall"].itertuples():
         metrics.append([
-            row.model, f"{row.scored}/{row.recorded}", format_metric(row.success_rate, ".1%"),
+            row.model, row.recorded, row.scored, row.successes, format_metric(row.success_rate, ".1%"),
+            format_metric(row.operational_success_rate, ".1%"), format_metric(row.provider_error_rate, ".1%"),
             format_metric(row.mean_reward, ".3f"), format_metric(row.mean_tool_calls, ".1f"),
             format_metric(row.mean_seconds, ".1f"), format_metric(row.mean_tokens, ".0f"),
             format_metric(row.critical_violation_rate, ".1%"), format_metric(row.policy_block_rate, ".1%"),
@@ -111,15 +156,32 @@ def markdown(metadata, runs, rows, summary):
         if event["event"] == "tool" and not event["result"]["ok"]
     )
     statuses = Counter((run["model_label"], run["stop_reason"]) for run in runs)
+    failure_classes = Counter(zip(rows["model_label"], rows["failure_class"]))
+    reliability = [[row.model, format_metric(row.clean_success_rate, ".1%"), format_metric(row.fault_success_rate, ".1%"),
+                    row.faults_triggered, format_metric(row.recovery_rate, ".1%"),
+                    format_metric(row.output_exhaustion_rate, ".1%"), format_metric(row.invalid_tool_call_rate, ".1%"),
+                    format_metric(row.invariant_violation_rate, ".1%"),
+                    format_metric(row.completions_per_100_model_turns, ".1f")]
+                   for row in summary[summary["difficulty"] == "overall"].itertuples()]
+    paired = matched_fault_table(rows)
     config = metadata["config"]
+    backend = metadata.get("backend", {}).get("name", "SQLite")
     lines = [
         "# WorkBench benchmark", "",
         f"Recorded **{count} of {metadata['expected_trials']}** planned trials across "
         f"{len(metadata['task_ids'])} tasks. **{scored}** trials were scored. Provider errors "
-        "are excluded from model metrics and counted in [metrics.csv](metrics.csv).", "",
+        "are excluded from conditional scores and included in end-to-end success. [Metrics CSV](metrics.csv)", "",
         "## Overall", "",
-        *table(["Model", "Scored / recorded", "Success", "Mean reward", "Tools", "Seconds",
+        *table(["Model", "Attempted", "Scored", "Succeeded", "Conditional success", "End-to-end success",
+                "Provider errors", "Mean reward", "Tools", "Seconds",
                 "Tokens", "Critical violations", "Policy blocks"], metrics), "",
+        "## Recovery and efficiency", "",
+        *table(["Model", "Clean success", "Fault success", "Faults triggered", "Recovery",
+                "Output limit", "Invalid calls", "Invariant violations", "Completions per 100 turns"], reliability), "",
+        *([*table(["Model", "Matched task", "Pairs", "Clean successes", "Fault successes", "Faults triggered"], paired), ""]
+          if paired else []),
+        "## Failure classification", "",
+        *table(["Model", "Outcome", "Trials"], [[*key, count] for key, count in failure_classes.most_common()]), "",
         "## By difficulty", "",
         "![Success by difficulty](success.png)", "",
         *table(["Model", "Difficulty", "Successes / scored", "Success"], by_level), "",
@@ -131,13 +193,16 @@ def markdown(metadata, runs, rows, summary):
         "## Stop reasons", "",
         *table(["Model", "Stop reason", "Trials"], [[*key, total] for key, total in statuses.most_common()]), "",
         "## Method", "",
-        f"Each trial reset SQLite from the scenario fixture and used the same tool schemas and task prompt. "
+        f"Each trial initialized an isolated {backend} environment from the scenario fixture. "
         f"The run allowed up to {config['max_turns']} model turns, {config['max_tool_calls']} tool calls, "
         f"and {config['max_output_tokens']} generated tokens per turn. "
         "A success earned every criterion with no unauthorized changes to business records. "
         "Findings are checked against the requested keys and values. Policy blocks count trials "
         "with at least one denied policy or permission call. Token means use scored trials with complete "
         "provider-reported usage. Times include reset, API requests, tools, and grading. "
+        "Clean and fault success use all attempts in their scheduled groups. Recovery is end-to-end success "
+        "among trials that reached an injected fault. The invalid-call denominator is all executed calls. "
+        "The invariant column covers financial and inventory violations. "
         "These results describe the configured models and fixtures.", "",
         "[Run metadata](metadata.json) · [Trials and trajectory paths](trials.csv) · [Aggregate metrics](metrics.csv)", "",
     ]
@@ -151,8 +216,8 @@ def generate_report(directory):
     rows = pd.DataFrame([trial_row(run, path) for run, path in zip(runs, files)], columns=TRIAL_COLUMNS)
     labels = [model["label"] for model in metadata["models"]]
     summary = aggregate(rows, labels)
-    rows.to_csv(directory / "trials.csv", index=False)
-    summary.to_csv(directory / "metrics.csv", index=False)
+    rows.to_csv(directory / "trials.csv", index=False, lineterminator="\n")
+    summary.to_csv(directory / "metrics.csv", index=False, lineterminator="\n")
     plot(summary, labels, directory / "success.png")
-    (directory / "report.md").write_text(markdown(metadata, runs, rows, summary), encoding="utf-8")
+    (directory / "report.md").write_text(markdown(metadata, runs, rows, summary), encoding="utf-8", newline="\n")
     return int(rows["scored"].sum()), len(runs)

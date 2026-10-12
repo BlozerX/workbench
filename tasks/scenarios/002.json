@@ -9,5 +9,6 @@
     {"label": "Read the target customer", "points": 20, "observed": {"tool": "get_customer", "args": {"customer_id": 202}}},
     {"label": "Recorded email", "points": 40, "state": {"table": "findings", "key": "customer_email", "fields": {"value": "evan.cole@example.test"}}},
     {"label": "Recorded account tier", "points": 40, "state": {"table": "findings", "key": "customer_tier", "fields": {"value": "plus"}}}
-  ]
+  ],
+  "allowed_effects": []
 }

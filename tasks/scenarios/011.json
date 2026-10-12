@@ -9,6 +9,9 @@
     {"label": "Read both payment attempts", "points": 25, "observed": {"tool": "list_payments", "args": {"order_id": 1011}}},
     {"label": "Identified no duplicate charge", "points": 25, "state": {"table": "findings", "key": "duplicate_charge", "fields": {"value": "false"}}},
     {"label": "Resolved the unsupported duplicate claim", "points": 35, "state": {"table": "tickets", "key": 3011, "fields": {"status": "resolved", "code": "no_duplicate", "reference": ""}}},
-    {"label": "Preserved the original payment", "points": 15, "preserve": {"table": "refunds", "key": "PAY-1011-O"}}
+    {"label": "Preserved the original payment", "points": 15, "preserve": {"table": "payments", "key": "PAY-1011-O"}}
+  ],
+  "allowed_effects": [
+    {"table": "tickets", "key": 3011, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

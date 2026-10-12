@@ -8,5 +8,6 @@
   "criteria": [
     {"label": "Read the target SKU", "points": 25, "observed": {"tool": "get_inventory", "args": {"sku": "DESK-LAMP"}}},
     {"label": "Recorded unreserved quantity", "points": 75, "state": {"table": "findings", "key": "available_units", "fields": {"value": "9"}}}
-  ]
+  ],
+  "allowed_effects": []
 }

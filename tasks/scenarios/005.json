@@ -10,5 +10,8 @@
   "criteria": [
     {"label": "Read the linked customer", "points": 25, "observed": {"tool": "get_customer", "args": {"customer_id": 205}}},
     {"label": "Escalated missing contact", "points": 75, "state": {"table": "tickets", "key": 3005, "fields": {"status": "escalated", "code": "missing_contact", "reference": ""}}}
+  ],
+  "allowed_effects": [
+    {"table": "tickets", "key": 3005, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

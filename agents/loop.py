@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from time import perf_counter
 
 from agents.adapters import ProviderError
+from environment.faults import ToolExecution
 from environment.policy import POLICY
 from environment.store import encode
 from environment.tools import tool_schemas
@@ -17,6 +18,7 @@ class Outcome:
     output_tokens: int = 0
     token_counts_complete: bool = True
     tool_calls: int = 0
+    model_turns: int = 0
 
 
 def run_agent(adapter, invocation, task, settings, max_turns, max_calls):
@@ -36,6 +38,7 @@ def run_agent(adapter, invocation, task, settings, max_turns, max_calls):
                                        "message": str(exc), "seconds": perf_counter() - started})
             break
         outcome.input_tokens += turn.input_tokens or 0
+        outcome.model_turns += 1
         outcome.output_tokens += turn.output_tokens or 0
         outcome.token_counts_complete &= turn.input_tokens is not None and turn.output_tokens is not None
         messages.append(turn.message)
@@ -54,11 +57,15 @@ def run_agent(adapter, invocation, task, settings, max_turns, max_calls):
                 outcome.stop_reason = "tool_limit"
                 return outcome
             started = perf_counter()
-            result = invocation(call.name, call.arguments)
+            execution = invocation(call.name, call.arguments)
+            result = execution.observation if isinstance(execution, ToolExecution) else execution
             outcome.tool_calls += 1
-            outcome.trajectory.append({
+            event = {
                 "event": "tool", "turn": turn_number, "name": call.name, "id": call.id,
                 "arguments": call.arguments, "result": result, "seconds": perf_counter() - started,
-            })
+            }
+            if isinstance(execution, ToolExecution):
+                event.update(actual=execution.actual, fault=execution.fault, deliveries=execution.deliveries)
+            outcome.trajectory.append(event)
             messages.append(adapter.tool_message(call, encode(result)))
     return outcome

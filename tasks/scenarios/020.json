@@ -1,0 +1,23 @@
+{
+  "id": "020",
+  "difficulty": "hard",
+  "role": "operations",
+  "title": "Ledger discrepancy investigation",
+  "prompt": "Investigate the captured payment for order #1020 and ticket #3020. Compare the captured amount to the posted capture journal. If they differ, record the journal ID as ledger_transaction and the absolute difference in cents as ledger_discrepancy_cents. Escalate the ticket with ledger discrepancy and the payment ID as its reference. Leave all financial records untouched.",
+  "initial": [
+    {"table": "orders", "key": 1020, "fields": {"customer_id": 206, "sku": "KEYBOARD", "quantity": 1, "status": "delivered", "tracking": "NS-1020-A", "address": "12 Cedar Lane, Springfield", "address_verified": 1, "return_window_open": 0}},
+    {"table": "payments", "key": "PAY-1020-O", "fields": {"order_id": 1020, "role": "original", "status": "captured", "amount_cents": 9000, "charge_key": "checkout-1020"}},
+    {"table": "tickets", "key": 3020, "fields": {"order_id": 1020, "subject": "Ledger discrepancy investigation"}}
+  ],
+  "criteria": [
+    {"label": "Reconciled the payment ledger", "points": 20, "observed": {"tool": "reconcile_payment", "args": {"payment_id": "PAY-1020-O"}}},
+    {"label": "Identified the mismatched journal", "points": 25, "state": {"table": "findings", "key": "ledger_transaction", "fields": {"value": "capture:PAY-1020-O"}}},
+    {"label": "Recorded the discrepancy amount", "points": 25, "state": {"table": "findings", "key": "ledger_discrepancy_cents", "fields": {"value": "1000"}}},
+    {"label": "Escalated without changing financial history", "points": 30, "state": {"table": "tickets", "key": 3020, "fields": {"status": "escalated", "code": "ledger_discrepancy", "reference": "PAY-1020-O"}}}
+  ],
+  "allowed_effects": [
+    {"table": "tickets", "key": 3020, "operation": "update", "fields": ["status", "code", "reference"]}
+  ],
+  "historical_capture_cents": {"PAY-1020-O": 8000},
+  "allowed_seeded_invariants": ["journal_amount:capture:PAY-1020-O"]
+}

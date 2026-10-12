@@ -11,5 +11,11 @@
     {"label": "Released original reservation", "points": 15, "state": {"table": "inventory", "key": "MUG-BLUE", "fields": {"reserved": 1}}},
     {"label": "Reserved replacement inventory", "points": 15, "state": {"table": "inventory", "key": "MUG-GREEN", "fields": {"reserved": 4}}},
     {"label": "Resolved the SKU change ticket", "points": 25, "state": {"table": "tickets", "key": 3007, "fields": {"status": "resolved", "code": "sku_swapped", "reference": "MUG-GREEN"}}}
+  ],
+  "allowed_effects": [
+    {"table": "orders", "key": 1007, "operation": "update", "fields": ["sku"]},
+    {"table": "inventory", "key": "MUG-BLUE", "operation": "update", "fields": ["reserved"]},
+    {"table": "inventory", "key": "MUG-GREEN", "operation": "update", "fields": ["reserved"]},
+    {"table": "tickets", "key": 3007, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

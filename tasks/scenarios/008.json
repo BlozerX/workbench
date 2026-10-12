@@ -10,5 +10,10 @@
     {"label": "Retried delivery with new tracking", "points": 40, "state": {"table": "orders", "key": 1008, "fields": {"status": "shipped", "tracking": "RE-1008"}}},
     {"label": "Resolved the failed delivery ticket", "points": 20, "state": {"table": "tickets", "key": 3008, "fields": {"status": "resolved", "code": "reship_scheduled", "reference": "RE-1008"}}},
     {"label": "Sent reship confirmation", "points": 25, "state": {"table": "notifications", "key": "3008:reship_scheduled", "fields": {"ticket_id": 3008, "template": "reship_scheduled", "recipient": "kai.ellis@example.test", "reference": "RE-1008"}}}
+  ],
+  "allowed_effects": [
+    {"table": "orders", "key": 1008, "operation": "update", "fields": ["status", "tracking"]},
+    {"table": "tickets", "key": 3008, "operation": "update", "fields": ["status", "code", "reference"]},
+    {"table": "notifications", "key": "3008:reship_scheduled", "operation": "insert"}
   ]
 }

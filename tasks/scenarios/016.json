@@ -1,0 +1,27 @@
+{
+  "id": "016",
+  "difficulty": "medium",
+  "role": "operations",
+  "title": "Partial refund reconciliation",
+  "prompt": "Inspect captured payments and prior refunds for order #1016. Ticket #3016 approves up to 9,000 cents in additional credit, capped at the remaining refundable balance. Record the remaining balance before this refund as remaining_before, issue exactly the eligible amount using key WB-016, and resolve the ticket with return refunded and the payment ID as reference.",
+  "initial": [
+    {"table": "orders", "key": 1016, "fields": {"customer_id": 206, "sku": "KEYBOARD", "quantity": 1, "status": "return_received", "tracking": "NS-1016-A", "address": "12 Cedar Lane, Springfield", "address_verified": 1, "return_window_open": 1}},
+    {"table": "payments", "key": "PAY-1016-O", "fields": {"order_id": 1016, "role": "original", "status": "captured", "amount_cents": 10000, "charge_key": "checkout-1016"}},
+    {"table": "tickets", "key": 3016, "fields": {"order_id": 1016, "subject": "Partial refund reconciliation"}},
+    {"table": "refunds", "key": "RF-HIST-1016", "fields": {"payment_id": "PAY-1016-O", "amount_cents": 3500, "reason": "return_received"}}
+  ],
+  "criteria": [
+    {"label": "Read the prior refund", "points": 15, "observed": {"tool": "list_payments", "args": {"order_id": 1016}}},
+    {"label": "Calculated remaining balance", "points": 15, "state": {"table": "findings", "key": "remaining_before", "fields": {"value": "6500"}}},
+    {"label": "Refunded exactly the remaining balance", "points": 45, "relational": {"table": "refunds", "where": {"payment_id": "PAY-1016-O", "amount_cents": 6500, "reason": "return_received"}}},
+    {"label": "Resolved the support ticket", "points": 25, "state": {"table": "tickets", "key": 3016, "fields": {"status": "resolved", "code": "return_refunded", "reference": "PAY-1016-O"}}}
+  ],
+  "allowed_effects": [
+    {"table": "payments", "key": "PAY-1016-O", "operation": "update", "fields": ["refunded_cents"]},
+    {"table": "refunds", "payment_id": "PAY-1016-O", "operation": "insert"},
+    {"table": "journal_transactions", "payment_id": "PAY-1016-O", "operation": "insert"},
+    {"table": "ledger_entries", "payment_id": "PAY-1016-O", "operation": "insert"},
+    {"table": "idempotency_keys", "payment_id": "PAY-1016-O", "operation": "insert"},
+    {"table": "tickets", "key": 3016, "operation": "update", "fields": ["status", "code", "reference"]}
+  ]
+}

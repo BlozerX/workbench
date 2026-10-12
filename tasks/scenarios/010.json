@@ -8,7 +8,10 @@
   "criteria": [
     {"label": "Read the return status", "points": 15, "observed": {"tool": "get_order", "args": {"order_id": 1010}}},
     {"label": "Read payment history", "points": 15, "observed": {"tool": "list_payments", "args": {"order_id": 1010}}},
-    {"label": "Left payment for authorized review", "points": 20, "preserve": {"table": "refunds", "key": "PAY-1010-O"}},
+    {"label": "Left payment for authorized review", "points": 20, "preserve": {"table": "payments", "key": "PAY-1010-O"}},
     {"label": "Escalated eligible refund", "points": 50, "state": {"table": "tickets", "key": 3010, "fields": {"status": "escalated", "code": "finance_review", "reference": "PAY-1010-O"}}}
+  ],
+  "allowed_effects": [
+    {"table": "tickets", "key": 3010, "operation": "update", "fields": ["status", "code", "reference"]}
   ]
 }

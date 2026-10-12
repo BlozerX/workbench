@@ -1,6 +1,7 @@
 /.venv/
 /.local/
 /WorkBench.zip
+/WorkBench-v2.zip
 __pycache__/
 .pytest_cache/
 *.py[cod]
@@ -9,3 +10,6 @@ __pycache__/
 /results/*
 !/results/README.md
 !/results/reference/
+!/results/ablation-1024/
+!/results/v2-reference/
+!/results/ablation.md

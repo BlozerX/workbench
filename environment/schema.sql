@@ -29,7 +29,7 @@ CREATE TABLE payments (
     order_id INTEGER NOT NULL REFERENCES orders(id),
     role TEXT NOT NULL CHECK (role IN ('original', 'retry')),
     status TEXT NOT NULL CHECK (status IN ('captured', 'voided', 'authorized')),
-    amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+    amount_cents BIGINT NOT NULL CHECK (amount_cents > 0),
     charge_key TEXT NOT NULL
 );
 CREATE TABLE tickets (
@@ -42,11 +42,6 @@ CREATE TABLE tickets (
     code TEXT NOT NULL DEFAULT '',
     reference TEXT NOT NULL DEFAULT ''
 );
-CREATE TABLE refunds (
-    payment_id TEXT PRIMARY KEY REFERENCES payments(id),
-    amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
-    reason TEXT NOT NULL CHECK (reason IN ('return_received', 'duplicate_charge'))
-);
 CREATE TABLE notifications (
     id TEXT PRIMARY KEY,
     ticket_id INTEGER NOT NULL REFERENCES tickets(id),
@@ -57,11 +52,4 @@ CREATE TABLE notifications (
 CREATE TABLE findings (
     field TEXT PRIMARY KEY,
     value TEXT NOT NULL
-);
-CREATE TABLE audit (
-    seq INTEGER PRIMARY KEY,
-    tool TEXT NOT NULL,
-    arguments TEXT NOT NULL,
-    result TEXT NOT NULL,
-    effects TEXT NOT NULL
 );
