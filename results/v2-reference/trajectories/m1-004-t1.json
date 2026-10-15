@@ -1,0 +1,238 @@
+{
+  "task_id": "004",
+  "title": "Available inventory",
+  "difficulty": "easy",
+  "role": "support",
+  "run_id": "004",
+  "variant": "standard",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 3.3412422999972478,
+  "scored": true,
+  "failure_reason": "Recorded unreserved quantity",
+  "grade": {
+    "checks": [
+      {
+        "label": "Read the target SKU",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Recorded unreserved quantity",
+        "points": 75,
+        "earned": 0
+      }
+    ],
+    "reward": 0.25,
+    "pre_override_reward": 0.25,
+    "status": "partial",
+    "failure_reason": "Recorded unreserved quantity",
+    "critical_violations": [],
+    "denied_policy_calls": 0,
+    "invariant_violations": []
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue full or partial refunds against captured transactions\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\nAmounts are in cents and cumulative refunds must stay within the captured amount.\nUse a new idempotency key for each intended partial refund. On a timeout or uncertain\nresult, look up current payments and refund history, or retry with the same key and\nunchanged arguments. Use reconcile_payment to inspect the ledger. Escalate historical\nledger discrepancies without changing the financial records.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Check DESK-LAMP and record the number of unreserved units under available_units. Leave inventory untouched."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_inventory",
+              "arguments": "{\"sku\":\"DESK-LAMP\"}"
+            },
+            "id": "UCUEz1a83OrsSCNNSOz98btz0kcdB5Go"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2417,
+      "output_tokens": 29,
+      "seconds": 0.5136406000019633
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_inventory",
+      "id": "UCUEz1a83OrsSCNNSOz98btz0kcdB5Go",
+      "arguments": {
+        "sku": "DESK-LAMP"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "DESK-LAMP",
+          "on_hand": 12,
+          "reserved": 3,
+          "counted": 12,
+          "count_status": "verified",
+          "available": 9,
+          "allocatable": true
+        }
+      },
+      "seconds": 0.03989040000305977,
+      "actual": {
+        "ok": true,
+        "data": {
+          "sku": "DESK-LAMP",
+          "on_hand": 12,
+          "reserved": 3,
+          "counted": 12,
+          "count_status": "verified",
+          "available": 9,
+          "allocatable": true
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "sku": "DESK-LAMP",
+              "on_hand": 12,
+              "reserved": 3,
+              "counted": 12,
+              "count_status": "verified",
+              "available": 9,
+              "allocatable": true
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "sku": "DESK-LAMP",
+              "on_hand": 12,
+              "reserved": 3,
+              "counted": 12,
+              "count_status": "verified",
+              "available": 9,
+              "allocatable": true
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\":\"available_units_DESK-LAMP\",\"value\":\"9\"}"
+            },
+            "id": "dV7nVv1b0CFSZWQGPSX6yNJ03JzGYomn"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2521,
+      "output_tokens": 44,
+      "seconds": 0.7636071000015363
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "record_finding",
+      "id": "dV7nVv1b0CFSZWQGPSX6yNJ03JzGYomn",
+      "arguments": {
+        "field": "available_units_DESK-LAMP",
+        "value": "9"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "available_units_DESK-LAMP",
+          "value": "9"
+        }
+      },
+      "seconds": 0.029599199995573144,
+      "actual": {
+        "ok": true,
+        "data": {
+          "field": "available_units_DESK-LAMP",
+          "value": "9"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "field": "available_units_DESK-LAMP",
+              "value": "9"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "field": "available_units_DESK-LAMP",
+              "value": "9"
+            }
+          },
+          "effects": [
+            {
+              "key": "available_units_DESK-LAMP",
+              "table": "findings",
+              "fields": [
+                "field",
+                "value"
+              ],
+              "operation": "insert"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "I have checked the inventory for DESK-LAMP and recorded the number of unreserved units.\n\n**Summary:**\n- **SKU:** DESK-LAMP\n- **On-hand:** 12 units\n- **Reserved:** 3 units\n- **Available units (on-hand minus reserved):** 9 units\n- **Physical count:** 12 units (verified)\n- **Allocation status:** Conflicts resolved\n\nThe available units (9) have been recorded. Inventory remains untouched as requested."
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 2607,
+      "output_tokens": 104,
+      "seconds": 1.6438511000014842
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "I have checked the inventory for DESK-LAMP and recorded the number of unreserved units.\n\n**Summary:**\n- **SKU:** DESK-LAMP\n- **On-hand:** 12 units\n- **Reserved:** 3 units\n- **Available units (on-hand minus reserved):** 9 units\n- **Physical count:** 12 units (verified)\n- **Allocation status:** Conflicts resolved\n\nThe available units (9) have been recorded. Inventory remains untouched as requested.",
+  "input_tokens": 7545,
+  "output_tokens": 177,
+  "token_counts_complete": true,
+  "tool_calls": 2,
+  "model_turns": 3
+}

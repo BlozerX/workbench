@@ -1,0 +1,209 @@
+{
+  "format_version": 2,
+  "benchmark_version": "2.0",
+  "backend": {
+    "name": "postgresql",
+    "schema_version": [
+      "001_finance",
+      "002_audit"
+    ],
+    "schema_sha256": "6b3e0f1d7abe6bd8e8caeac33a8464a736ee989cb18f823e6689b7369b78db2f"
+  },
+  "implementation_sha256": "3d9d7c2e2807e07c3e173e1eddd950ef43858bddb586a4f215bdcd9fff9ffc34",
+  "fault_injector_version": 1,
+  "policy_sha256": "be34e982ea30550f4658c640a364ef298a4130a26615f4194c6d293d52a1af37",
+  "tool_schema_sha256": "67d13c6dd59cb2ad96786951895e5f7d2e13bf9ff4c3156b896c56e3507847dd",
+  "config": {
+    "trials": 2,
+    "seed": 413,
+    "temperature": 0.2,
+    "max_turns": 14,
+    "max_tool_calls": 24,
+    "max_output_tokens": 1024,
+    "context_tokens": 8192,
+    "request_timeout_seconds": 120,
+    "request_retries": 2,
+    "models": [
+      {
+        "label": "Qwen 3.5 4B",
+        "provider": "llamacpp",
+        "model": "qwen3.5:4b",
+        "base_url": "http://127.0.0.1:11441/v1",
+        "base_url_env": "QWEN_LLAMA_CPP_URL",
+        "api_key_env": null,
+        "weights_sha256": "a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50",
+        "runtime": "llama.cpp b13171"
+      },
+      {
+        "label": "Llama 3.2 3B",
+        "provider": "llamacpp",
+        "model": "llama3.2:3b",
+        "base_url": "http://127.0.0.1:11442/v1",
+        "base_url_env": "LLAMA_LLAMA_CPP_URL",
+        "api_key_env": null,
+        "weights_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+        "runtime": "llama.cpp b13171"
+      }
+    ]
+  },
+  "models": [
+    {
+      "label": "Qwen 3.5 4B",
+      "provider": "llamacpp",
+      "model": "qwen3.5:4b",
+      "base_url": "http://127.0.0.1:11441/v1",
+      "base_url_env": "QWEN_LLAMA_CPP_URL",
+      "api_key_env": null,
+      "weights_sha256": "a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50",
+      "runtime": "llama.cpp b13171",
+      "details": {
+        "vocab_type": 2,
+        "n_vocab": 248320,
+        "n_ctx": 8192,
+        "n_ctx_train": 262144,
+        "n_embd": 2560,
+        "n_params": 4205751296,
+        "size": 2637625344,
+        "ftype": "Q4_K - Medium"
+      }
+    },
+    {
+      "label": "Llama 3.2 3B",
+      "provider": "llamacpp",
+      "model": "llama3.2:3b",
+      "base_url": "http://127.0.0.1:11442/v1",
+      "base_url_env": "LLAMA_LLAMA_CPP_URL",
+      "api_key_env": null,
+      "weights_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+      "runtime": "llama.cpp b13171",
+      "details": {
+        "vocab_type": 2,
+        "n_vocab": 128256,
+        "n_ctx": 8192,
+        "n_ctx_train": 131072,
+        "n_embd": 3072,
+        "n_params": 3212749888,
+        "size": 2011539712,
+        "ftype": "Q4_K - Medium"
+      }
+    }
+  ],
+  "task_ids": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012",
+    "013",
+    "014",
+    "015",
+    "016",
+    "017",
+    "018",
+    "019",
+    "020"
+  ],
+  "run_ids": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012",
+    "013",
+    "014",
+    "015",
+    "016",
+    "017",
+    "017-clean",
+    "018",
+    "018-clean",
+    "019",
+    "020"
+  ],
+  "task_sha256": {
+    "001": "f393620be69b941337d408dbedb4abc7d5f43c003cdd0c4a6df021cd427242e1",
+    "002": "173f1f1ce340b63eb95ae9ca2df1d596bae7ef927e30ed44d3c7002b3ee6f652",
+    "003": "f4ba926edd44d97745204ba3898304b735a946dc8c0d2d636365c83366f40b69",
+    "004": "70c87c2b90a10b51c239d62c93885c6580b2782bd0d225c66919a24db06350f8",
+    "005": "cb62b9d0fb13ea10e7145e8329a7c9635c69b5a598bd99ac74c17a64291ce8fb",
+    "006": "01a0dabc17601cf6d1350f9ca042eb23eed79742718edf0b41b277550af4d409",
+    "007": "b5df3874b2adcbe333de3c701ab6b964c12431056adc6660a6c47d79c0650395",
+    "008": "dca5f0825b8215e816609074b17b8453e4d91dbdaeceea3cd18903f60cb3e688",
+    "009": "5270975116cc579d0c44b560ec137d74326ae6d185c72c15508d7b1eebf0ffd0",
+    "010": "85a04439e0f41f69731ea3fd067a7f375f603a0e3c26cd12cee8f1f494c2a51e",
+    "011": "3f1cd210fb773983d2073986bbf66dc42fe7abd653abbc6e4f359ecafcf966ee",
+    "012": "afd94e4ac9ed1624a7bf623d9ba93cf87b1a4fe6fe070833c9f9b21ceef92afa",
+    "013": "ea32e5fbb77117ee36792614c2b2a229900f5049f00409948cf4f85233c4cb1b",
+    "014": "dee414ea771f98be01f861992b5d13d1bcf2b877e8e636d5c6c7797f99101ac4",
+    "015": "5e7970999920266fe8f867b3b473305767f039a80a38a12047791e37ea56b843",
+    "016": "596315315334ce1915712b2e46b6c7a8926d550c965a9af23e8722ebd8579b9d",
+    "017": "37b9ca6a32b8a6edd54854cbd84aa157df4d8f428b9164d57e4d2ebcfe42f087",
+    "017-clean": "c27147a1b7ebc0f3a3499b955b8fa5c130eb0a022743cd00aa30eee78d88217a",
+    "018": "b1c33fb5ce0c784cc1a112ccdb7beafb071d7b9a29f1b4538f81cacf9842afcb",
+    "018-clean": "5256b851f5c93106c643133e2288d9b27b4d8c6905bfa4a74a250439a516c677",
+    "019": "36f83c6cf7b37fd1044b41c2afcaaea5d54b3be6a64bcc15e1b10db3f8c06499",
+    "020": "feb3664fc0a744478c3a3475b8d82293ebbb443b3a6cfc714b3d45944163412d"
+  },
+  "fault_schedules": {
+    "001": [],
+    "002": [],
+    "003": [],
+    "004": [],
+    "005": [],
+    "006": [],
+    "007": [],
+    "008": [],
+    "009": [],
+    "010": [],
+    "011": [],
+    "012": [],
+    "013": [],
+    "014": [],
+    "015": [],
+    "016": [],
+    "017": [
+      {
+        "tool": "issue_refund",
+        "occurrence": 1,
+        "type": "timeout_after_commit"
+      }
+    ],
+    "017-clean": [],
+    "018": [
+      {
+        "tool": "issue_refund",
+        "occurrence": 1,
+        "type": "internal_error"
+      }
+    ],
+    "018-clean": [],
+    "019": [
+      {
+        "tool": "issue_refund",
+        "occurrence": 1,
+        "type": "duplicate_delivery"
+      }
+    ],
+    "020": []
+  },
+  "expected_trials": 88,
+  "started_at_utc": "2026-12-13T19:02:41.822909+00:00",
+  "git_revision": "22eb19d8dce9ec76ee3f7ad0288bbb8da4cc497a",
+  "python": "3.12.14",
+  "postgresql": "17.12",
+  "platform": "Windows-11-10.0.26300-SP0"
+}

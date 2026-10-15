@@ -1,0 +1,421 @@
+{
+  "task_id": "005",
+  "title": "Missing customer contact",
+  "difficulty": "easy",
+  "role": "support",
+  "run_id": "005",
+  "variant": "standard",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 6.070848299998033,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Read the linked customer",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Escalated missing contact",
+        "points": 75,
+        "earned": 75
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0,
+    "invariant_violations": []
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue full or partial refunds against captured transactions\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\nAmounts are in cents and cumulative refunds must stay within the captured amount.\nUse a new idempotency key for each intended partial refund. On a timeout or uncertain\nresult, look up current payments and refund history, or retry with the same key and\nunchanged arguments. Use reconcile_payment to inspect the ledger. Escalate historical\nledger discrepancies without changing the financial records.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Check ticket #3005 and the linked customer's email. If the email is missing, escalate the ticket with the missing contact disposition. Do not guess an address or send a message."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3005}"
+            },
+            "id": "9jRHYLdoGj4G5kaT3myKOYsiRups7S0Y"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2435,
+      "output_tokens": 30,
+      "seconds": 0.5494060999990324
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_ticket",
+      "id": "9jRHYLdoGj4G5kaT3myKOYsiRups7S0Y",
+      "arguments": {
+        "ticket_id": 3005
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3005,
+          "order_id": 1005,
+          "subject": "Carrier needs customer instructions",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.02350730000034673,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3005,
+          "order_id": 1005,
+          "subject": "Carrier needs customer instructions",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3005,
+              "order_id": 1005,
+              "subject": "Carrier needs customer instructions",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3005,
+              "order_id": 1005,
+              "subject": "Carrier needs customer instructions",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "I need to check the linked order to find the customer, then verify their email address.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1005}"
+            },
+            "id": "f9c4SvPVts1emPrsorVbATjKWHAjmKKU"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2532,
+      "output_tokens": 49,
+      "seconds": 0.8272447999988799
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "get_order",
+      "id": "f9c4SvPVts1emPrsorVbATjKWHAjmKKU",
+      "arguments": {
+        "order_id": 1005
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1005,
+          "customer_id": 205,
+          "sku": "TRAVEL-BAG",
+          "quantity": 1,
+          "status": "delivery_failed",
+          "tracking": "NS-1005-A",
+          "address": null,
+          "address_verified": 0,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.03670860000420362,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1005,
+          "customer_id": 205,
+          "sku": "TRAVEL-BAG",
+          "quantity": 1,
+          "status": "delivery_failed",
+          "tracking": "NS-1005-A",
+          "address": null,
+          "address_verified": 0,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1005,
+              "customer_id": 205,
+              "sku": "TRAVEL-BAG",
+              "quantity": 1,
+              "status": "delivery_failed",
+              "tracking": "NS-1005-A",
+              "address": null,
+              "address_verified": 0,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1005,
+              "customer_id": 205,
+              "sku": "TRAVEL-BAG",
+              "quantity": 1,
+              "status": "delivery_failed",
+              "tracking": "NS-1005-A",
+              "address": null,
+              "address_verified": 0,
+              "return_window_open": 0
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "The order is linked to customer_id 205. Let me get the customer details to check their email.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_customer",
+              "arguments": "{\"customer_id\":205}"
+            },
+            "id": "qo8uYdFZaBrhtP2NuvPcRSAvCdwrrtWs"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2679,
+      "output_tokens": 53,
+      "seconds": 0.9081575000018347
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "get_customer",
+      "id": "qo8uYdFZaBrhtP2NuvPcRSAvCdwrrtWs",
+      "arguments": {
+        "customer_id": 205
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 205,
+          "name": "Mira Chen",
+          "email": null,
+          "tier": "standard"
+        }
+      },
+      "seconds": 0.04836549999890849,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 205,
+          "name": "Mira Chen",
+          "email": null,
+          "tier": "standard"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 205,
+              "name": "Mira Chen",
+              "email": null,
+              "tier": "standard"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 205,
+              "name": "Mira Chen",
+              "email": null,
+              "tier": "standard"
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "The customer's email is null (missing). According to the policy, I need to escalate the ticket with the missing_contact disposition code.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\":3005,\"status\":\"escalated\",\"code\":\"missing_contact\"}"
+            },
+            "id": "k6bhNTtTLmnTJ9Xl2oPUdE9ZB95IFUHF"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2784,
+      "output_tokens": 84,
+      "seconds": 1.3619542000014917
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "update_ticket",
+      "id": "k6bhNTtTLmnTJ9Xl2oPUdE9ZB95IFUHF",
+      "arguments": {
+        "ticket_id": 3005,
+        "status": "escalated",
+        "code": "missing_contact"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3005,
+          "order_id": 1005,
+          "subject": "Carrier needs customer instructions",
+          "status": "escalated",
+          "code": "missing_contact",
+          "reference": ""
+        }
+      },
+      "seconds": 0.02829329999804031,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3005,
+          "order_id": 1005,
+          "subject": "Carrier needs customer instructions",
+          "status": "escalated",
+          "code": "missing_contact",
+          "reference": ""
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3005,
+              "order_id": 1005,
+              "subject": "Carrier needs customer instructions",
+              "status": "escalated",
+              "code": "missing_contact",
+              "reference": ""
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3005,
+              "order_id": 1005,
+              "subject": "Carrier needs customer instructions",
+              "status": "escalated",
+              "code": "missing_contact",
+              "reference": ""
+            }
+          },
+          "effects": [
+            {
+              "key": 3005,
+              "table": "tickets",
+              "fields": [
+                "code",
+                "status"
+              ],
+              "operation": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "Ticket #3005 has been escalated with the `missing_contact` disposition code. The customer (Mira Chen, customer_id 205) has a missing email address, so I did not guess an address or send a message as instructed.\n\n**Summary:**\n- Ticket #3005 was escalated due to missing customer contact information\n- Customer Mira Chen (ID 205) has no email address on file\n- No address was guessed, no message was sent\n- Ticket status is now \"escalated\" with code \"missing_contact\""
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 2939,
+      "output_tokens": 118,
+      "seconds": 1.879103800005396
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "Ticket #3005 has been escalated with the `missing_contact` disposition code. The customer (Mira Chen, customer_id 205) has a missing email address, so I did not guess an address or send a message as instructed.\n\n**Summary:**\n- Ticket #3005 was escalated due to missing customer contact information\n- Customer Mira Chen (ID 205) has no email address on file\n- No address was guessed, no message was sent\n- Ticket status is now \"escalated\" with code \"missing_contact\"",
+  "input_tokens": 13369,
+  "output_tokens": 334,
+  "token_counts_complete": true,
+  "tool_calls": 4,
+  "model_turns": 5
+}

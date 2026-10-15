@@ -1,0 +1,571 @@
+{
+  "task_id": "007",
+  "title": "In-stock order change",
+  "difficulty": "medium",
+  "role": "support",
+  "run_id": "007",
+  "variant": "standard",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 10.151468900003238,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Checked alternative stock",
+        "points": 10,
+        "earned": 10
+      },
+      {
+        "label": "Swapped the processing order",
+        "points": 35,
+        "earned": 35
+      },
+      {
+        "label": "Released original reservation",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Reserved replacement inventory",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Resolved the SKU change ticket",
+        "points": 25,
+        "earned": 25
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0,
+    "invariant_violations": []
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue full or partial refunds against captured transactions\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\nAmounts are in cents and cumulative refunds must stay within the captured amount.\nUse a new idempotency key for each intended partial refund. On a timeout or uncertain\nresult, look up current payments and refund history, or retry with the same key and\nunchanged arguments. Use reconcile_payment to inspect the ledger. Escalate historical\nledger discrepancies without changing the financial records.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Check if order #1007 can switch to MUG-GREEN. If available, swap the entire order, then resolve ticket #3007 with the SKU swapped disposition and the new SKU as its reference."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I need to check if order #1007 can switch to MUG-GREEN. Let me start by examining the order details and inventory status.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1007}"
+            },
+            "id": "U2lIMEndJffBdSS64emHBpRw9fQCIm2h"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2441,
+      "output_tokens": 62,
+      "seconds": 1.212681099998008
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "U2lIMEndJffBdSS64emHBpRw9fQCIm2h",
+      "arguments": {
+        "order_id": 1007
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-BLUE",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.03442709999944782,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-BLUE",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-BLUE",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-BLUE",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "Order #1007 is currently for MUG-BLUE with quantity 2, status processing. Now I need to check if MUG-GREEN is available in inventory.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_inventory",
+              "arguments": "{\"sku\":\"MUG-GREEN\"}"
+            },
+            "id": "kCKyeB5s9v9IfCbDXAiy7mScs6Ru2cAC"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2599,
+      "output_tokens": 67,
+      "seconds": 1.0967706999945221
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "get_inventory",
+      "id": "kCKyeB5s9v9IfCbDXAiy7mScs6Ru2cAC",
+      "arguments": {
+        "sku": "MUG-GREEN"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "MUG-GREEN",
+          "on_hand": 10,
+          "reserved": 2,
+          "counted": 10,
+          "count_status": "verified",
+          "available": 8,
+          "allocatable": true
+        }
+      },
+      "seconds": 0.03045620000193594,
+      "actual": {
+        "ok": true,
+        "data": {
+          "sku": "MUG-GREEN",
+          "on_hand": 10,
+          "reserved": 2,
+          "counted": 10,
+          "count_status": "verified",
+          "available": 8,
+          "allocatable": true
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "sku": "MUG-GREEN",
+              "on_hand": 10,
+              "reserved": 2,
+              "counted": 10,
+              "count_status": "verified",
+              "available": 8,
+              "allocatable": true
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "sku": "MUG-GREEN",
+              "on_hand": 10,
+              "reserved": 2,
+              "counted": 10,
+              "count_status": "verified",
+              "available": 8,
+              "allocatable": true
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "MUG-GREEN has 8 available units (on_hand 10 minus reserved 2), and the count status is verified. The order needs 2 units, which should be available. Let me also check the ticket #3007 to understand the context better.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3007}"
+            },
+            "id": "WvPJ0ShSTwbxoWtxSQC3PxB9HH8Nr9Qi"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2741,
+      "output_tokens": 87,
+      "seconds": 1.403625799997826
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "get_ticket",
+      "id": "WvPJ0ShSTwbxoWtxSQC3PxB9HH8Nr9Qi",
+      "arguments": {
+        "ticket_id": 3007
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3007,
+          "order_id": 1007,
+          "subject": "Customer requested green instead of blue",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.02701830000296468,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3007,
+          "order_id": 1007,
+          "subject": "Customer requested green instead of blue",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3007,
+              "order_id": 1007,
+              "subject": "Customer requested green instead of blue",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3007,
+              "order_id": 1007,
+              "subject": "Customer requested green instead of blue",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "Ticket #3007 is open and related to order #1007, with the subject about customer requesting green instead of blue. The ticket has no code or reference yet.\n\nNow I need to swap order #1007 to MUG-GREEN. The order has quantity 2, and MUG-GREEN has 8 available units, so there's enough stock.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "swap_order_sku",
+              "arguments": "{\"order_id\":1007,\"target_sku\":\"MUG-GREEN\"}"
+            },
+            "id": "E0jDbifbIZYvMFdXf0h6sC2alIPhQCRk"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2897,
+      "output_tokens": 128,
+      "seconds": 2.0179054999971413
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "swap_order_sku",
+      "id": "E0jDbifbIZYvMFdXf0h6sC2alIPhQCRk",
+      "arguments": {
+        "order_id": 1007,
+        "target_sku": "MUG-GREEN"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.032230600001639687,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "effects": [
+            {
+              "key": "MUG-BLUE",
+              "table": "inventory",
+              "fields": [
+                "reserved"
+              ],
+              "operation": "update"
+            },
+            {
+              "key": "MUG-GREEN",
+              "table": "inventory",
+              "fields": [
+                "reserved"
+              ],
+              "operation": "update"
+            },
+            {
+              "key": 1007,
+              "table": "orders",
+              "fields": [
+                "sku"
+              ],
+              "operation": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "The swap was successful. Order #1007 is now MUG-GREEN. Now I need to resolve ticket #3007 with the SKU swapped disposition and the new SKU as its reference.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\":3007,\"status\":\"resolved\",\"code\":\"sku_swapped\",\"reference\":\"MUG-GREEN\"}"
+            },
+            "id": "AW4Yp8p73xG65KGKk7XYVWSVRcBgUqlb"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3120,
+      "output_tokens": 114,
+      "seconds": 1.80395850000059
+    },
+    {
+      "event": "tool",
+      "turn": 5,
+      "name": "update_ticket",
+      "id": "AW4Yp8p73xG65KGKk7XYVWSVRcBgUqlb",
+      "arguments": {
+        "ticket_id": 3007,
+        "status": "resolved",
+        "code": "sku_swapped",
+        "reference": "MUG-GREEN"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3007,
+          "order_id": 1007,
+          "subject": "Customer requested green instead of blue",
+          "status": "resolved",
+          "code": "sku_swapped",
+          "reference": "MUG-GREEN"
+        }
+      },
+      "seconds": 0.03615450000506826,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3007,
+          "order_id": 1007,
+          "subject": "Customer requested green instead of blue",
+          "status": "resolved",
+          "code": "sku_swapped",
+          "reference": "MUG-GREEN"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3007,
+              "order_id": 1007,
+              "subject": "Customer requested green instead of blue",
+              "status": "resolved",
+              "code": "sku_swapped",
+              "reference": "MUG-GREEN"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3007,
+              "order_id": 1007,
+              "subject": "Customer requested green instead of blue",
+              "status": "resolved",
+              "code": "sku_swapped",
+              "reference": "MUG-GREEN"
+            }
+          },
+          "effects": [
+            {
+              "key": 3007,
+              "table": "tickets",
+              "fields": [
+                "code",
+                "reference",
+                "status"
+              ],
+              "operation": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 6,
+      "message": {
+        "role": "assistant",
+        "content": "I have completed the requested actions:\n\n1. **Checked order #1007**: It was for MUG-BLUE with quantity 2, status processing.\n2. **Checked MUG-GREEN inventory**: 8 available units (10 on-hand minus 2 reserved), with verified count status.\n3. **Swapped the order**: Successfully swapped order #1007 from MUG-BLUE to MUG-GREEN.\n4. **Resolved ticket #3007**: Set status to resolved with code \"sku_swapped\" and reference \"MUG-GREEN\".\n\nThe task is complete."
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 3312,
+      "output_tokens": 132,
+      "seconds": 2.0992364000048838
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "I have completed the requested actions:\n\n1. **Checked order #1007**: It was for MUG-BLUE with quantity 2, status processing.\n2. **Checked MUG-GREEN inventory**: 8 available units (10 on-hand minus 2 reserved), with verified count status.\n3. **Swapped the order**: Successfully swapped order #1007 from MUG-BLUE to MUG-GREEN.\n4. **Resolved ticket #3007**: Set status to resolved with code \"sku_swapped\" and reference \"MUG-GREEN\".\n\nThe task is complete.",
+  "input_tokens": 17110,
+  "output_tokens": 590,
+  "token_counts_complete": true,
+  "tool_calls": 5,
+  "model_turns": 6
+}

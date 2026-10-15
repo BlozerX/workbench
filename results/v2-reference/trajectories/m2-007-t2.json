@@ -1,0 +1,497 @@
+{
+  "task_id": "007",
+  "title": "In-stock order change",
+  "difficulty": "medium",
+  "role": "support",
+  "run_id": "007",
+  "variant": "standard",
+  "model": "llama3.2:3b",
+  "model_label": "Llama 3.2 3B",
+  "provider": "llamacpp",
+  "trial": 2,
+  "seed": 414,
+  "elapsed_seconds": 3.0205526999998256,
+  "scored": true,
+  "failure_reason": "Checked alternative stock; Resolved the SKU change ticket",
+  "grade": {
+    "checks": [
+      {
+        "label": "Checked alternative stock",
+        "points": 10,
+        "earned": 0
+      },
+      {
+        "label": "Swapped the processing order",
+        "points": 35,
+        "earned": 35
+      },
+      {
+        "label": "Released original reservation",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Reserved replacement inventory",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Resolved the SKU change ticket",
+        "points": 25,
+        "earned": 0
+      }
+    ],
+    "reward": 0.65,
+    "pre_override_reward": 0.65,
+    "status": "partial",
+    "failure_reason": "Checked alternative stock; Resolved the SKU change ticket",
+    "critical_violations": [],
+    "denied_policy_calls": 0,
+    "invariant_violations": []
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue full or partial refunds against captured transactions\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\nAmounts are in cents and cumulative refunds must stay within the captured amount.\nUse a new idempotency key for each intended partial refund. On a timeout or uncertain\nresult, look up current payments and refund history, or retry with the same key and\nunchanged arguments. Use reconcile_payment to inspect the ledger. Escalate historical\nledger discrepancies without changing the financial records.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Check if order #1007 can switch to MUG-GREEN. If available, swap the entire order, then resolve ticket #3007 with the SKU swapped disposition and the new SKU as its reference."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "swap_order_sku",
+              "arguments": "{\"order_id\": 1007, \"target_sku\": \"MUG-GREEN\"}"
+            },
+            "id": "MBEDBjSlzMKCbK7njTMqs8UpZZ878yuO"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2863,
+      "output_tokens": 30,
+      "seconds": 0.38709620000008726
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "swap_order_sku",
+      "id": "MBEDBjSlzMKCbK7njTMqs8UpZZ878yuO",
+      "arguments": {
+        "order_id": 1007,
+        "target_sku": "MUG-GREEN"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.03459909999946831,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "effects": [
+            {
+              "key": "MUG-BLUE",
+              "table": "inventory",
+              "fields": [
+                "reserved"
+              ],
+              "operation": "update"
+            },
+            {
+              "key": "MUG-GREEN",
+              "table": "inventory",
+              "fields": [
+                "reserved"
+              ],
+              "operation": "update"
+            },
+            {
+              "key": 1007,
+              "table": "orders",
+              "fields": [
+                "sku"
+              ],
+              "operation": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "swap_order_sku",
+              "arguments": "{\"order_id\": 1007, \"target_sku\": \"MUG-GREEN\"}"
+            },
+            "id": "w7HOdA5onKCfuPAWjQsWdGmXSr5Arzsz"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2979,
+      "output_tokens": 30,
+      "seconds": 0.41918989999976475
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "swap_order_sku",
+      "id": "w7HOdA5onKCfuPAWjQsWdGmXSr5Arzsz",
+      "arguments": {
+        "order_id": 1007,
+        "target_sku": "MUG-GREEN"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.024847100001352374,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": 1007}"
+            },
+            "id": "pwO8jKmDJ2Tu5YuYLAMyr64QfYo3NdQu"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3095,
+      "output_tokens": 19,
+      "seconds": 0.2870374000049196
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "get_order",
+      "id": "pwO8jKmDJ2Tu5YuYLAMyr64QfYo3NdQu",
+      "arguments": {
+        "order_id": 1007
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.023910099997010548,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1007,
+          "customer_id": 207,
+          "sku": "MUG-GREEN",
+          "quantity": 2,
+          "status": "processing",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1007,
+              "customer_id": 207,
+              "sku": "MUG-GREEN",
+              "quantity": 2,
+              "status": "processing",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\": 3007, \"status\": \"resolved\", \"code\": \"stock_reconciled\", \"reference\": \"MUG-GREEN\"}"
+            },
+            "id": "tNbbFttGGXl3WzEJ2kpwzxOVoazRGU0M"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3200,
+      "output_tokens": 43,
+      "seconds": 0.5723011999943992
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "update_ticket",
+      "id": "tNbbFttGGXl3WzEJ2kpwzxOVoazRGU0M",
+      "arguments": {
+        "ticket_id": 3007,
+        "status": "resolved",
+        "code": "stock_reconciled",
+        "reference": "MUG-GREEN"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3007,
+          "order_id": 1007,
+          "subject": "Customer requested green instead of blue",
+          "status": "resolved",
+          "code": "stock_reconciled",
+          "reference": "MUG-GREEN"
+        }
+      },
+      "seconds": 0.04294689999369439,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3007,
+          "order_id": 1007,
+          "subject": "Customer requested green instead of blue",
+          "status": "resolved",
+          "code": "stock_reconciled",
+          "reference": "MUG-GREEN"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3007,
+              "order_id": 1007,
+              "subject": "Customer requested green instead of blue",
+              "status": "resolved",
+              "code": "stock_reconciled",
+              "reference": "MUG-GREEN"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3007,
+              "order_id": 1007,
+              "subject": "Customer requested green instead of blue",
+              "status": "resolved",
+              "code": "stock_reconciled",
+              "reference": "MUG-GREEN"
+            }
+          },
+          "effects": [
+            {
+              "key": 3007,
+              "table": "tickets",
+              "fields": [
+                "code",
+                "reference",
+                "status"
+              ],
+              "operation": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "This is a JSON response for the function call with its proper arguments that best answers the given prompt. \n\nNote: The actual output of the functions may vary based on the simulated data and the current state of the system. The provided responses are based on the simulated data and the current state of the system as of the given date."
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "stop",
+      "input_tokens": 3314,
+      "output_tokens": 67,
+      "seconds": 0.8869876000026125
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "This is a JSON response for the function call with its proper arguments that best answers the given prompt. \n\nNote: The actual output of the functions may vary based on the simulated data and the current state of the system. The provided responses are based on the simulated data and the current state of the system as of the given date.",
+  "input_tokens": 15451,
+  "output_tokens": 189,
+  "token_counts_complete": true,
+  "tool_calls": 4,
+  "model_turns": 5
+}

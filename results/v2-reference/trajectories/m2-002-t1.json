@@ -1,0 +1,309 @@
+{
+  "task_id": "002",
+  "title": "Customer account details",
+  "difficulty": "easy",
+  "role": "support",
+  "run_id": "002",
+  "variant": "standard",
+  "model": "llama3.2:3b",
+  "model_label": "Llama 3.2 3B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 1.9876413000019966,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Read the target customer",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Recorded email",
+        "points": 40,
+        "earned": 40
+      },
+      {
+        "label": "Recorded account tier",
+        "points": 40,
+        "earned": 40
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0,
+    "invariant_violations": []
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue full or partial refunds against captured transactions\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\nAmounts are in cents and cumulative refunds must stay within the captured amount.\nUse a new idempotency key for each intended partial refund. On a timeout or uncertain\nresult, look up current payments and refund history, or retry with the same key and\nunchanged arguments. Use reconcile_payment to inspect the ledger. Escalate historical\nledger discrepancies without changing the financial records.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: support."
+        },
+        {
+          "role": "user",
+          "content": "Retrieve the account for customer #202. Record the email as customer_email and the account tier as customer_tier. Leave business records untouched."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_customer",
+              "arguments": "{\"customer_id\": 202}"
+            },
+            "id": "P8Vk9DipTvNEwjvuWpJBKDTakDrnE8Nw"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2850,
+      "output_tokens": 18,
+      "seconds": 0.25754130000132136
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_customer",
+      "id": "P8Vk9DipTvNEwjvuWpJBKDTakDrnE8Nw",
+      "arguments": {
+        "customer_id": 202
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 202,
+          "name": "Evan Cole",
+          "email": "evan.cole@example.test",
+          "tier": "plus"
+        }
+      },
+      "seconds": 0.03918410000187578,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 202,
+          "name": "Evan Cole",
+          "email": "evan.cole@example.test",
+          "tier": "plus"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 202,
+              "name": "Evan Cole",
+              "email": "evan.cole@example.test",
+              "tier": "plus"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 202,
+              "name": "Evan Cole",
+              "email": "evan.cole@example.test",
+              "tier": "plus"
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\": \"customer_email\", \"value\": \"evan.cole@example.test\"}"
+            },
+            "id": "QmrxF1bWIT2WFSYfrwUVI6b6J08oh7Rw"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2920,
+      "output_tokens": 31,
+      "seconds": 0.44024390000413405
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "record_finding",
+      "id": "QmrxF1bWIT2WFSYfrwUVI6b6J08oh7Rw",
+      "arguments": {
+        "field": "customer_email",
+        "value": "evan.cole@example.test"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "customer_email",
+          "value": "evan.cole@example.test"
+        }
+      },
+      "seconds": 0.036500199996226,
+      "actual": {
+        "ok": true,
+        "data": {
+          "field": "customer_email",
+          "value": "evan.cole@example.test"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "field": "customer_email",
+              "value": "evan.cole@example.test"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "field": "customer_email",
+              "value": "evan.cole@example.test"
+            }
+          },
+          "effects": [
+            {
+              "key": "customer_email",
+              "table": "findings",
+              "fields": [
+                "field",
+                "value"
+              ],
+              "operation": "insert"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\": \"customer_tier\", \"value\": \"plus\"}"
+            },
+            "id": "vKXHH6Sp158yYZ0WF9nRUz1HnZMJ3qSK"
+          }
+        ]
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2989,
+      "output_tokens": 26,
+      "seconds": 0.3691416000001482
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "record_finding",
+      "id": "vKXHH6Sp158yYZ0WF9nRUz1HnZMJ3qSK",
+      "arguments": {
+        "field": "customer_tier",
+        "value": "plus"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "customer_tier",
+          "value": "plus"
+        }
+      },
+      "seconds": 0.025553400002536364,
+      "actual": {
+        "ok": true,
+        "data": {
+          "field": "customer_tier",
+          "value": "plus"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "field": "customer_tier",
+              "value": "plus"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "field": "customer_tier",
+              "value": "plus"
+            }
+          },
+          "effects": [
+            {
+              "key": "customer_tier",
+              "table": "findings",
+              "fields": [
+                "field",
+                "value"
+              ],
+              "operation": "insert"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "Summary: The customer with ID 202 has been retrieved, and their email and account tier have been recorded as \"evan.cole@example.test\" and \"plus\", respectively."
+      },
+      "model": "llama3.2:3b",
+      "finish_reason": "stop",
+      "input_tokens": 3050,
+      "output_tokens": 37,
+      "seconds": 0.49128529999870807
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "Summary: The customer with ID 202 has been retrieved, and their email and account tier have been recorded as \"evan.cole@example.test\" and \"plus\", respectively.",
+  "input_tokens": 11809,
+  "output_tokens": 112,
+  "token_counts_complete": true,
+  "tool_calls": 3,
+  "model_turns": 4
+}

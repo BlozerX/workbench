@@ -42,7 +42,10 @@ The default local endpoints can be overridden through `OLLAMA_URL`, `QWEN_LLAMA_
 
 The controlled SQLite ablation repeats the same 15 tasks with the same model weights, prompts, seeds, fixtures, and 8,192-token context. Increasing the per-turn cap from 256 to 1,024 tokens increased Qwen’s full success from **19/30 to 26/30** and reduced its output-limit stops from **9 to 0**. Llama finished **8/28 scored trials** in both arms, with two provider errors in each. The longest observed turn was 6,365 tokens. [Paired comparison](results/ablation.md)
 
-The PostgreSQL run covers all 20 tasks and matched fault-free controls for tasks 017 and 018, with two trials per condition and model. The report includes conditional success, end-to-end success, fault recovery, tool errors, and invariant violations. [PostgreSQL benchmark report](results/v2-reference/report.md) · [Run metadata](results/v2-reference/metadata.json)
+The PostgreSQL run covers all 20 tasks and matched fault-free controls for tasks 017 and 018, with two trials per condition and model. Qwen completed **37/44 attempts (84.1%)** and recovered in **6/6** trials that triggered a fault. Llama completed **8/44 attempts (18.2%)**, or **8/43 scored trials (18.6%)** after one provider error. Llama completed neither matched scenario under either condition and did not reach the injected refund fault on those two tasks. [PostgreSQL benchmark report](results/v2-reference/report.md) · [Run metadata](results/v2-reference/metadata.json)
+
+- For task 017, Qwen reconciled a refund whose committed response had timed out. In task 018 it retried after the first transaction rolled back, and the retry posted one refund. [Timeout trajectory](results/v2-reference/trajectories/m1-017-t1.json) · [Rollback trajectory](results/v2-reference/trajectories/m1-018-t1.json)
+- Both Llama attempts at task 014 sent a simulated refund confirmation when the task prohibited messages. The grader detected the committed notifications and overrode otherwise-earned partial credit. [Example trajectory](results/v2-reference/trajectories/m2-014-t1.json)
 
 ```sh
 python -m experiments.runner verify results/v2-reference

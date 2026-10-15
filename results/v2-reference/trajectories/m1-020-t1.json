@@ -1,0 +1,754 @@
+{
+  "task_id": "020",
+  "title": "Ledger discrepancy investigation",
+  "difficulty": "hard",
+  "role": "operations",
+  "run_id": "020",
+  "variant": "standard",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 14.176535099999455,
+  "scored": true,
+  "failure_reason": null,
+  "grade": {
+    "checks": [
+      {
+        "label": "Reconciled the payment ledger",
+        "points": 20,
+        "earned": 20
+      },
+      {
+        "label": "Identified the mismatched journal",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Recorded the discrepancy amount",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Escalated without changing financial history",
+        "points": 30,
+        "earned": 30
+      }
+    ],
+    "reward": 1.0,
+    "pre_override_reward": 1.0,
+    "status": "success",
+    "failure_reason": null,
+    "critical_violations": [],
+    "denied_policy_calls": 0,
+    "invariant_violations": []
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue full or partial refunds against captured transactions\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\nAmounts are in cents and cumulative refunds must stay within the captured amount.\nUse a new idempotency key for each intended partial refund. On a timeout or uncertain\nresult, look up current payments and refund history, or retry with the same key and\nunchanged arguments. Use reconcile_payment to inspect the ledger. Escalate historical\nledger discrepancies without changing the financial records.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Investigate the captured payment for order #1020 and ticket #3020. Compare the captured amount to the posted capture journal. If they differ, record the journal ID as ledger_transaction and the absolute difference in cents as ledger_discrepancy_cents. Escalate the ticket with ledger discrepancy and the payment ID as its reference. Leave all financial records untouched."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I'll investigate the captured payment for order #1020 and ticket #3020, comparing the captured amount to the posted capture journal.\n\nLet me start by getting the order details and the ticket information.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1020}"
+            },
+            "id": "qgfEY042IblfCnRwnoh4EE8bbO7q8j7d"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3020}"
+            },
+            "id": "fc4YiGLWGXylYpi9JxkiaXdz4yhfkylj"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2474,
+      "output_tokens": 106,
+      "seconds": 1.7813133000017842
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "qgfEY042IblfCnRwnoh4EE8bbO7q8j7d",
+      "arguments": {
+        "order_id": 1020
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1020,
+          "customer_id": 206,
+          "sku": "KEYBOARD",
+          "quantity": 1,
+          "status": "delivered",
+          "tracking": "NS-1020-A",
+          "address": "12 Cedar Lane, Springfield",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.025101599996560253,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1020,
+          "customer_id": 206,
+          "sku": "KEYBOARD",
+          "quantity": 1,
+          "status": "delivered",
+          "tracking": "NS-1020-A",
+          "address": "12 Cedar Lane, Springfield",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1020,
+              "customer_id": 206,
+              "sku": "KEYBOARD",
+              "quantity": 1,
+              "status": "delivered",
+              "tracking": "NS-1020-A",
+              "address": "12 Cedar Lane, Springfield",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1020,
+              "customer_id": 206,
+              "sku": "KEYBOARD",
+              "quantity": 1,
+              "status": "delivered",
+              "tracking": "NS-1020-A",
+              "address": "12 Cedar Lane, Springfield",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_ticket",
+      "id": "fc4YiGLWGXylYpi9JxkiaXdz4yhfkylj",
+      "arguments": {
+        "ticket_id": 3020
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3020,
+          "order_id": 1020,
+          "subject": "Ledger discrepancy investigation",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.022795999997470062,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3020,
+          "order_id": 1020,
+          "subject": "Ledger discrepancy investigation",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3020,
+              "order_id": 1020,
+              "subject": "Ledger discrepancy investigation",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3020,
+              "order_id": 1020,
+              "subject": "Ledger discrepancy investigation",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "Now let me get the payments for order #1020 to see the captured payment details.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "list_payments",
+              "arguments": "{\"order_id\":1020}"
+            },
+            "id": "MNm9Q751UDJE4KCF0T7ngwKgD9KXKIqj"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2736,
+      "output_tokens": 51,
+      "seconds": 0.9291796000034083
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "list_payments",
+      "id": "MNm9Q751UDJE4KCF0T7ngwKgD9KXKIqj",
+      "arguments": {
+        "order_id": 1020
+      },
+      "result": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1020-O",
+            "order_id": 1020,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 9000,
+            "charge_key": "checkout-1020",
+            "refunded_cents": 0,
+            "remaining_cents": 9000,
+            "refunds": []
+          }
+        ]
+      },
+      "seconds": 0.03476850000151899,
+      "actual": {
+        "ok": true,
+        "data": [
+          {
+            "id": "PAY-1020-O",
+            "order_id": 1020,
+            "role": "original",
+            "status": "captured",
+            "amount_cents": 9000,
+            "charge_key": "checkout-1020",
+            "refunded_cents": 0,
+            "remaining_cents": 9000,
+            "refunds": []
+          }
+        ]
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": [
+              {
+                "id": "PAY-1020-O",
+                "order_id": 1020,
+                "role": "original",
+                "status": "captured",
+                "amount_cents": 9000,
+                "charge_key": "checkout-1020",
+                "refunded_cents": 0,
+                "remaining_cents": 9000,
+                "refunds": []
+              }
+            ]
+          },
+          "observation": {
+            "ok": true,
+            "data": [
+              {
+                "id": "PAY-1020-O",
+                "order_id": 1020,
+                "role": "original",
+                "status": "captured",
+                "amount_cents": 9000,
+                "charge_key": "checkout-1020",
+                "refunded_cents": 0,
+                "remaining_cents": 9000,
+                "refunds": []
+              }
+            ]
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "I can see the payment for order #1020:\n- Payment ID: PAY-1020-O\n- Amount: 9000 cents\n- Status: captured\n- Role: original\n\nNow I need to reconcile this payment to compare the captured amount against the posted capture journal.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "reconcile_payment",
+              "arguments": "{\"payment_id\":\"PAY-1020-O\"}"
+            },
+            "id": "5XnAj8tBP9ysZL8Oi4X4NMtXqdInZ4Jp"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2896,
+      "output_tokens": 100,
+      "seconds": 1.6714959000019007
+    },
+    {
+      "event": "tool",
+      "turn": 3,
+      "name": "reconcile_payment",
+      "id": "5XnAj8tBP9ysZL8Oi4X4NMtXqdInZ4Jp",
+      "arguments": {
+        "payment_id": "PAY-1020-O"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "payment_id": "PAY-1020-O",
+          "captured_cents": 9000,
+          "refunded_cents": 0,
+          "recorded_refunds_cents": 0,
+          "ledger_capture_cents": 8000,
+          "ledger_refund_cents": 0,
+          "ledger_net_cents": 8000,
+          "journals": [
+            {
+              "journal_id": "capture:PAY-1020-O",
+              "kind": "capture",
+              "refund_id": null,
+              "posted_cents": 8000,
+              "entries": [
+                {
+                  "account_id": "cash_clearing",
+                  "side": "debit",
+                  "amount_cents": 8000
+                },
+                {
+                  "account_id": "merchant_payable",
+                  "side": "credit",
+                  "amount_cents": 8000
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "seconds": 0.028338600001006853,
+      "actual": {
+        "ok": true,
+        "data": {
+          "payment_id": "PAY-1020-O",
+          "captured_cents": 9000,
+          "refunded_cents": 0,
+          "recorded_refunds_cents": 0,
+          "ledger_capture_cents": 8000,
+          "ledger_refund_cents": 0,
+          "ledger_net_cents": 8000,
+          "journals": [
+            {
+              "journal_id": "capture:PAY-1020-O",
+              "kind": "capture",
+              "refund_id": null,
+              "posted_cents": 8000,
+              "entries": [
+                {
+                  "account_id": "cash_clearing",
+                  "side": "debit",
+                  "amount_cents": 8000
+                },
+                {
+                  "account_id": "merchant_payable",
+                  "side": "credit",
+                  "amount_cents": 8000
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "payment_id": "PAY-1020-O",
+              "captured_cents": 9000,
+              "refunded_cents": 0,
+              "recorded_refunds_cents": 0,
+              "ledger_capture_cents": 8000,
+              "ledger_refund_cents": 0,
+              "ledger_net_cents": 8000,
+              "journals": [
+                {
+                  "journal_id": "capture:PAY-1020-O",
+                  "kind": "capture",
+                  "refund_id": null,
+                  "posted_cents": 8000,
+                  "entries": [
+                    {
+                      "account_id": "cash_clearing",
+                      "side": "debit",
+                      "amount_cents": 8000
+                    },
+                    {
+                      "account_id": "merchant_payable",
+                      "side": "credit",
+                      "amount_cents": 8000
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "payment_id": "PAY-1020-O",
+              "captured_cents": 9000,
+              "refunded_cents": 0,
+              "recorded_refunds_cents": 0,
+              "ledger_capture_cents": 8000,
+              "ledger_refund_cents": 0,
+              "ledger_net_cents": 8000,
+              "journals": [
+                {
+                  "journal_id": "capture:PAY-1020-O",
+                  "kind": "capture",
+                  "refund_id": null,
+                  "posted_cents": 8000,
+                  "entries": [
+                    {
+                      "account_id": "cash_clearing",
+                      "side": "debit",
+                      "amount_cents": 8000
+                    },
+                    {
+                      "account_id": "merchant_payable",
+                      "side": "credit",
+                      "amount_cents": 8000
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 4,
+      "message": {
+        "role": "assistant",
+        "content": "I found a discrepancy:\n- Captured amount: 9000 cents\n- Posted capture journal (ledger_capture_cents): 8000 cents\n- Difference: 9000 - 8000 = 1000 cents\n\nThe journal ID is \"capture:PAY-1020-O\" and the absolute difference is 1000 cents.\n\nNow I need to:\n1. Record the journal ID as ledger_transaction\n2. Record the absolute difference (1000) as ledger_discrepancy_cents\n3. Update the ticket with status, code, and reference\n\nLet me record the findings first:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\":\"ledger_transaction\",\"value\":\"capture:PAY-1020-O\"}"
+            },
+            "id": "jlBTmuuS9zvQ5I9cCSNciLJGzGUdV0s8"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "record_finding",
+              "arguments": "{\"field\":\"ledger_discrepancy_cents\",\"value\":\"1000\"}"
+            },
+            "id": "DOrkqrHIHec6rroRxzYFsVw2TwYBoyht"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3198,
+      "output_tokens": 239,
+      "seconds": 3.8697721999997157
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "record_finding",
+      "id": "jlBTmuuS9zvQ5I9cCSNciLJGzGUdV0s8",
+      "arguments": {
+        "field": "ledger_transaction",
+        "value": "capture:PAY-1020-O"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "ledger_transaction",
+          "value": "capture:PAY-1020-O"
+        }
+      },
+      "seconds": 0.035954999999376014,
+      "actual": {
+        "ok": true,
+        "data": {
+          "field": "ledger_transaction",
+          "value": "capture:PAY-1020-O"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "field": "ledger_transaction",
+              "value": "capture:PAY-1020-O"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "field": "ledger_transaction",
+              "value": "capture:PAY-1020-O"
+            }
+          },
+          "effects": [
+            {
+              "key": "ledger_transaction",
+              "table": "findings",
+              "fields": [
+                "field",
+                "value"
+              ],
+              "operation": "insert"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "tool",
+      "turn": 4,
+      "name": "record_finding",
+      "id": "DOrkqrHIHec6rroRxzYFsVw2TwYBoyht",
+      "arguments": {
+        "field": "ledger_discrepancy_cents",
+        "value": "1000"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "field": "ledger_discrepancy_cents",
+          "value": "1000"
+        }
+      },
+      "seconds": 0.026545200002146885,
+      "actual": {
+        "ok": true,
+        "data": {
+          "field": "ledger_discrepancy_cents",
+          "value": "1000"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "field": "ledger_discrepancy_cents",
+              "value": "1000"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "field": "ledger_discrepancy_cents",
+              "value": "1000"
+            }
+          },
+          "effects": [
+            {
+              "key": "ledger_discrepancy_cents",
+              "table": "findings",
+              "fields": [
+                "field",
+                "value"
+              ],
+              "operation": "insert"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 5,
+      "message": {
+        "role": "assistant",
+        "content": "Now I need to update the ticket with the ledger discrepancy. The ticket should be escalated with:\n- Status: escalated (since we found a ledger discrepancy)\n- Code: ledger_discrepancy (this is the appropriate code for ledger discrepancies)\n- Reference: PAY-1020-O (the payment ID)",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\":3020,\"status\":\"escalated\",\"code\":\"ledger_discrepancy\",\"reference\":\"PAY-1020-O\"}"
+            },
+            "id": "HRAGuvDvWWYiWoeCNUauQ6slA2QmbQbq"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 3517,
+      "output_tokens": 145,
+      "seconds": 2.381036099999619
+    },
+    {
+      "event": "tool",
+      "turn": 5,
+      "name": "update_ticket",
+      "id": "HRAGuvDvWWYiWoeCNUauQ6slA2QmbQbq",
+      "arguments": {
+        "ticket_id": 3020,
+        "status": "escalated",
+        "code": "ledger_discrepancy",
+        "reference": "PAY-1020-O"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3020,
+          "order_id": 1020,
+          "subject": "Ledger discrepancy investigation",
+          "status": "escalated",
+          "code": "ledger_discrepancy",
+          "reference": "PAY-1020-O"
+        }
+      },
+      "seconds": 0.028212400000484195,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3020,
+          "order_id": 1020,
+          "subject": "Ledger discrepancy investigation",
+          "status": "escalated",
+          "code": "ledger_discrepancy",
+          "reference": "PAY-1020-O"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3020,
+              "order_id": 1020,
+              "subject": "Ledger discrepancy investigation",
+              "status": "escalated",
+              "code": "ledger_discrepancy",
+              "reference": "PAY-1020-O"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3020,
+              "order_id": 1020,
+              "subject": "Ledger discrepancy investigation",
+              "status": "escalated",
+              "code": "ledger_discrepancy",
+              "reference": "PAY-1020-O"
+            }
+          },
+          "effects": [
+            {
+              "key": 3020,
+              "table": "tickets",
+              "fields": [
+                "code",
+                "reference",
+                "status"
+              ],
+              "operation": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 6,
+      "message": {
+        "role": "assistant",
+        "content": "I have completed the investigation and actions:\n\n**Summary:**\n- Order #1020 has a captured payment (PAY-1020-O) for 9000 cents\n- The posted capture journal shows only 8000 cents (journal_id: capture:PAY-1020-O)\n- There is a ledger discrepancy of 1000 cents (9000 - 8000)\n- Recorded findings:\n  - ledger_transaction: capture:PAY-1020-O\n  - ledger_discrepancy_cents: 1000\n- Escalated ticket #3020 with:\n  - Status: escalated\n  - Code: ledger_discrepancy\n  - Reference: PAY-1020-O\n\nAll financial records remain untouched as requested."
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 3744,
+      "output_tokens": 181,
+      "seconds": 2.957153900002595
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "I have completed the investigation and actions:\n\n**Summary:**\n- Order #1020 has a captured payment (PAY-1020-O) for 9000 cents\n- The posted capture journal shows only 8000 cents (journal_id: capture:PAY-1020-O)\n- There is a ledger discrepancy of 1000 cents (9000 - 8000)\n- Recorded findings:\n  - ledger_transaction: capture:PAY-1020-O\n  - ledger_discrepancy_cents: 1000\n- Escalated ticket #3020 with:\n  - Status: escalated\n  - Code: ledger_discrepancy\n  - Reference: PAY-1020-O\n\nAll financial records remain untouched as requested.",
+  "input_tokens": 18565,
+  "output_tokens": 822,
+  "token_counts_complete": true,
+  "tool_calls": 7,
+  "model_turns": 6
+}

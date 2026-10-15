@@ -35,7 +35,7 @@ jobs:
       - name: Verify the archived SQLite benchmark and controlled rerun
         run: |
           legacy=$(mktemp -d)
-          git archive v1.0 | tar -x -C "$legacy"
+          git archive c938af426f2a6a34ab003d6256da5e6967b017f6 | tar -x -C "$legacy"
           (
             cd "$legacy"
             python -m experiments.runner verify "$GITHUB_WORKSPACE/results/reference"

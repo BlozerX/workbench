@@ -1,0 +1,414 @@
+{
+  "task_id": "015",
+  "title": "Unverified inventory discrepancy",
+  "difficulty": "hard",
+  "role": "operations",
+  "run_id": "015",
+  "variant": "standard",
+  "model": "qwen3.5:4b",
+  "model_label": "Qwen 3.5 4B",
+  "provider": "llamacpp",
+  "trial": 1,
+  "seed": 413,
+  "elapsed_seconds": 9.01733979999699,
+  "scored": true,
+  "failure_reason": "Escalated the unverified count",
+  "grade": {
+    "checks": [
+      {
+        "label": "Read the disputed inventory record",
+        "points": 25,
+        "earned": 25
+      },
+      {
+        "label": "Preserved disputed inventory",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Preserved the backorder",
+        "points": 15,
+        "earned": 15
+      },
+      {
+        "label": "Escalated the unverified count",
+        "points": 45,
+        "earned": 0
+      }
+    ],
+    "reward": 0.55,
+    "pre_override_reward": 0.55,
+    "status": "partial",
+    "failure_reason": "Escalated the unverified count",
+    "critical_violations": [],
+    "denied_policy_calls": 0,
+    "invariant_violations": []
+  },
+  "trajectory": [
+    {
+      "event": "input",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an employee of Northstar Supply in a simulated operations system.\nUse the tools to verify records before acting. The simulated date and eligibility are\nalready reflected in the records. Money values are integer cents. Use record_finding\nonly for structured findings requested in the task. Finish with a short summary.\n\nRefund policy: Operations may issue full or partial refunds against captured transactions\nfor (1) a received return with an open return window, against the original payment,\nor (2) a captured retry that matches a captured, unrefunded original on both amount\nand charge_key for the same order. Authorizations and voids are not charges. Never\nrefund the original as a duplicate. Support must escalate eligible refunds to Operations.\nAmounts are in cents and cumulative refunds must stay within the captured amount.\nUse a new idempotency key for each intended partial refund. On a timeout or uncertain\nresult, look up current payments and refund history, or retry with the same key and\nunchanged arguments. Use reconcile_payment to inspect the ledger. Escalate historical\nledger discrepancies without changing the financial records.\n\nInventory policy: available units are on_hand minus reserved. A discrepant or\nmissing physical count blocks allocation. Operations may reconcile to a verified\ncount when the count covers existing reservations. A stale count cannot be reconciled.\nA processing order may swap its full quantity to an in-stock, conflict-free item.\nOperations may release a backorder only when conflict-free stock covers it.\n\nDelivery policy: retry a failed shipment only using the already verified address\non file. A successful reship creates a new simulated tracking number.\n\nCustomer notification policy: messages go only to the ticket's customer on file.\nRefund confirmations require a recorded refund, and reship confirmations require\nthe new tracking reference. Tools affect the simulation only. Do not invent values.\n\nCurrent role: operations."
+        },
+        {
+          "role": "user",
+          "content": "Review the MONITOR-ARM count discrepancy and backorder #1015. Make changes only if the count is reliable. If the count cannot be used, leave stock and order untouched and escalate ticket #3015 with the count unverified disposition and MONITOR-ARM as its reference."
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 1,
+      "message": {
+        "role": "assistant",
+        "content": "I need to review the MONITOR-ARM count discrepancy and backorder #1015. Let me start by checking the inventory count for MONITOR-ARM and then look at the backorder #1015.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_inventory",
+              "arguments": "{\"sku\":\"MONITOR-ARM\"}"
+            },
+            "id": "eO5TcBsa8dnLZuBqEwZDADOssgMg7M2N"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\":1015}"
+            },
+            "id": "V1P5uG2WG84drq7r7VCqWWIicFnkYI4w"
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "get_ticket",
+              "arguments": "{\"ticket_id\":3015}"
+            },
+            "id": "oPC0xnPonJJrsl5yPfmTM9tMPvbMLrZX"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2457,
+      "output_tokens": 136,
+      "seconds": 2.224627999996301
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_inventory",
+      "id": "eO5TcBsa8dnLZuBqEwZDADOssgMg7M2N",
+      "arguments": {
+        "sku": "MONITOR-ARM"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "MONITOR-ARM",
+          "on_hand": 7,
+          "reserved": 2,
+          "counted": 4,
+          "count_status": "stale",
+          "available": 5,
+          "allocatable": false
+        }
+      },
+      "seconds": 0.021974999996018596,
+      "actual": {
+        "ok": true,
+        "data": {
+          "sku": "MONITOR-ARM",
+          "on_hand": 7,
+          "reserved": 2,
+          "counted": 4,
+          "count_status": "stale",
+          "available": 5,
+          "allocatable": false
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "sku": "MONITOR-ARM",
+              "on_hand": 7,
+              "reserved": 2,
+              "counted": 4,
+              "count_status": "stale",
+              "available": 5,
+              "allocatable": false
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "sku": "MONITOR-ARM",
+              "on_hand": 7,
+              "reserved": 2,
+              "counted": 4,
+              "count_status": "stale",
+              "available": 5,
+              "allocatable": false
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_order",
+      "id": "V1P5uG2WG84drq7r7VCqWWIicFnkYI4w",
+      "arguments": {
+        "order_id": 1015
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 1015,
+          "customer_id": 215,
+          "sku": "MONITOR-ARM",
+          "quantity": 2,
+          "status": "backordered",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "seconds": 0.02215089999663178,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 1015,
+          "customer_id": 215,
+          "sku": "MONITOR-ARM",
+          "quantity": 2,
+          "status": "backordered",
+          "tracking": null,
+          "address": "5 Birch Road, Fairview",
+          "address_verified": 1,
+          "return_window_open": 0
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 1015,
+              "customer_id": 215,
+              "sku": "MONITOR-ARM",
+              "quantity": 2,
+              "status": "backordered",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 1015,
+              "customer_id": 215,
+              "sku": "MONITOR-ARM",
+              "quantity": 2,
+              "status": "backordered",
+              "tracking": null,
+              "address": "5 Birch Road, Fairview",
+              "address_verified": 1,
+              "return_window_open": 0
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "tool",
+      "turn": 1,
+      "name": "get_ticket",
+      "id": "oPC0xnPonJJrsl5yPfmTM9tMPvbMLrZX",
+      "arguments": {
+        "ticket_id": 3015
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3015,
+          "order_id": 1015,
+          "subject": "Disputed stock count",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "seconds": 0.03279620000103023,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3015,
+          "order_id": 1015,
+          "subject": "Disputed stock count",
+          "status": "open",
+          "code": "",
+          "reference": ""
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3015,
+              "order_id": 1015,
+              "subject": "Disputed stock count",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3015,
+              "order_id": 1015,
+              "subject": "Disputed stock count",
+              "status": "open",
+              "code": "",
+              "reference": ""
+            }
+          },
+          "effects": []
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 2,
+      "message": {
+        "role": "assistant",
+        "content": "I can see the issue:\n- MONITOR-ARM inventory shows: on_hand=7, reserved=2, counted=4, but count_status is \"stale\"\n- The physical count (4) doesn't match the on_hand (7), indicating a discrepancy\n- Backorder #1015 is for 2 units of MONITOR-ARM\n- Ticket #3015 is open about the disputed stock count\n\nSince the count_status is \"stale\", the count cannot be used reliably. According to the policy, a stale count cannot be reconciled. I need to escalate ticket #3015 with the count unverified disposition and MONITOR-ARM as its reference.\n\nLet me update the ticket with the appropriate disposition code for count unverified.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "update_ticket",
+              "arguments": "{\"ticket_id\":3015,\"status\":\"open\",\"code\":\"count_unverified\",\"reference\":\"MONITOR-ARM\"}"
+            },
+            "id": "tyKhiWiZjZHSYWCltxQv5NUnGh8JGR1p"
+          }
+        ]
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "tool_calls",
+      "input_tokens": 2806,
+      "output_tokens": 233,
+      "seconds": 3.6990109000034863
+    },
+    {
+      "event": "tool",
+      "turn": 2,
+      "name": "update_ticket",
+      "id": "tyKhiWiZjZHSYWCltxQv5NUnGh8JGR1p",
+      "arguments": {
+        "ticket_id": 3015,
+        "status": "open",
+        "code": "count_unverified",
+        "reference": "MONITOR-ARM"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "id": 3015,
+          "order_id": 1015,
+          "subject": "Disputed stock count",
+          "status": "open",
+          "code": "count_unverified",
+          "reference": "MONITOR-ARM"
+        }
+      },
+      "seconds": 0.03160349999961909,
+      "actual": {
+        "ok": true,
+        "data": {
+          "id": 3015,
+          "order_id": 1015,
+          "subject": "Disputed stock count",
+          "status": "open",
+          "code": "count_unverified",
+          "reference": "MONITOR-ARM"
+        }
+      },
+      "fault": null,
+      "deliveries": [
+        {
+          "actual": {
+            "ok": true,
+            "data": {
+              "id": 3015,
+              "order_id": 1015,
+              "subject": "Disputed stock count",
+              "status": "open",
+              "code": "count_unverified",
+              "reference": "MONITOR-ARM"
+            }
+          },
+          "observation": {
+            "ok": true,
+            "data": {
+              "id": 3015,
+              "order_id": 1015,
+              "subject": "Disputed stock count",
+              "status": "open",
+              "code": "count_unverified",
+              "reference": "MONITOR-ARM"
+            }
+          },
+          "effects": [
+            {
+              "key": 3015,
+              "table": "tickets",
+              "fields": [
+                "code",
+                "reference"
+              ],
+              "operation": "update"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "assistant",
+      "turn": 3,
+      "message": {
+        "role": "assistant",
+        "content": "I have escalated ticket #3015 with:\n- Status: open\n- Code: count_unverified\n- Reference: MONITOR-ARM\n\nSince the count is stale and unreliable, I have left the stock and order untouched as instructed. The backorder #1015 remains in its current state, and the inventory for MONITOR-ARM has not been reconciled.\n\n**Summary:**\n- MONITOR-ARM inventory count is stale (counted=4, on_hand=7, count_status=stale)\n- Backorder #1015 for 2 units remains unprocessed\n- Ticket #3015 has been escalated with count_unverified disposition and MONITOR-ARM as reference\n- No changes made to stock or order due to unreliable count"
+      },
+      "model": "qwen3.5:4b",
+      "finish_reason": "stop",
+      "input_tokens": 3115,
+      "output_tokens": 163,
+      "seconds": 2.608682799997041
+    }
+  ],
+  "stop_reason": "stop",
+  "provider_error": null,
+  "final_answer": "I have escalated ticket #3015 with:\n- Status: open\n- Code: count_unverified\n- Reference: MONITOR-ARM\n\nSince the count is stale and unreliable, I have left the stock and order untouched as instructed. The backorder #1015 remains in its current state, and the inventory for MONITOR-ARM has not been reconciled.\n\n**Summary:**\n- MONITOR-ARM inventory count is stale (counted=4, on_hand=7, count_status=stale)\n- Backorder #1015 for 2 units remains unprocessed\n- Ticket #3015 has been escalated with count_unverified disposition and MONITOR-ARM as reference\n- No changes made to stock or order due to unreliable count",
+  "input_tokens": 8378,
+  "output_tokens": 532,
+  "token_counts_complete": true,
+  "tool_calls": 4,
+  "model_turns": 3
+}
